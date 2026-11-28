@@ -1,0 +1,157 @@
+// Repository interfaces: the contract between the UI and any data source.
+// Every method is async so a real backend (Supabase, API routes) can drop in later.
+import type {
+  AccountSnapshot,
+  ActivityEvent,
+  Agent,
+  AgentId,
+  AgentRun,
+  AppNotification,
+  Asset,
+  AssetFolder,
+  AssetType,
+  BrandBrain,
+  BrandVersion,
+  ContentPiece,
+  DateRange,
+  Idea,
+  Insight,
+  LogLine,
+  Platform,
+  PlatformVersion,
+  PortfolioItem,
+  QAReport,
+  Settings,
+  Signal,
+  Stage,
+} from '@/types';
+
+export interface NewIdeaInput {
+  title: string;
+  notes?: string;
+  pillarId?: string;
+  platforms?: Platform[];
+}
+
+export interface ExpandedBrief {
+  ideaId: string;
+  angle: string;
+  outline: string[];
+  hooks: string[];
+  suggestedFormat: string;
+  platforms: Platform[];
+}
+
+export interface IdeasRepo {
+  list(): Promise<Idea[]>;
+  signals(): Promise<Signal[]>;
+  create(input: NewIdeaInput): Promise<Idea>;
+  update(id: string, patch: Partial<Omit<Idea, 'id'>>): Promise<Idea>;
+  archive(id: string): Promise<void>;
+  promote(id: string): Promise<ContentPiece>;
+  expand(id: string): Promise<ExpandedBrief>;
+}
+
+export type ScriptSection = 'hook' | 'body' | 'cta';
+
+export interface ContentRepo {
+  list(): Promise<ContentPiece[]>;
+  get(id: string): Promise<ContentPiece | undefined>;
+  update(id: string, patch: Partial<Omit<ContentPiece, 'id'>>): Promise<ContentPiece>;
+  /** Throws if the move breaks a rule (e.g. scheduling before approval). */
+  moveStage(id: string, stage: Stage): Promise<ContentPiece>;
+  addComment(id: string, body: string): Promise<void>;
+  saveScript(id: string, body: string): Promise<void>;
+  regenerateSection(id: string, section: ScriptSection): Promise<void>;
+  updateVersion(id: string, versionId: string, patch: Partial<Omit<PlatformVersion, 'id'>>): Promise<void>;
+  runQA(id: string): Promise<QAReport>;
+  approve(id: string): Promise<void>;
+  requestChanges(id: string, note: string): Promise<void>;
+  /** Manual action by Aditya only. Schedules every platform version at `at`. */
+  schedule(id: string, at: string): Promise<void>;
+  rescheduleVersion(id: string, versionId: string, at: string): Promise<void>;
+  unscheduleVersion(id: string, versionId: string): Promise<void>;
+  duplicate(id: string): Promise<ContentPiece>;
+  archive(id: string): Promise<void>;
+}
+
+export interface NewAssetInput {
+  name: string;
+  folder: AssetFolder;
+  type: AssetType;
+  url: string;
+  sizeBytes: number;
+}
+
+export interface AssetsRepo {
+  list(): Promise<Asset[]>;
+  create(input: NewAssetInput): Promise<Asset>;
+  link(assetId: string, contentId: string): Promise<void>;
+  unlink(assetId: string, contentId: string): Promise<void>;
+}
+
+/** A published (or scheduled) platform version with its parent piece. */
+export interface PostRow {
+  contentId: string;
+  title: string;
+  pillarId: string;
+  formatId?: string;
+  thumbUrl?: string;
+  version: PlatformVersion;
+}
+
+export interface AnalyticsRepo {
+  snapshots(range: DateRange, platform?: Platform): Promise<AccountSnapshot[]>;
+  posts(range?: DateRange, platform?: Platform): Promise<PostRow[]>;
+  insights(platform?: Platform): Promise<Insight[]>;
+  /** 7 weekdays (Mon first) × 24 hours, relative engagement 0–100+. */
+  heatmap(platform?: Platform): Promise<number[][]>;
+  /** Best hour per weekday (Mon first) for each platform. */
+  bestTimes(): Promise<Record<Platform, number[]>>;
+}
+
+export interface AgentsRepo {
+  list(): Promise<Agent[]>;
+  get(id: AgentId): Promise<Agent | undefined>;
+  runs(agentId?: AgentId): Promise<AgentRun[]>;
+  update(id: AgentId, patch: Partial<Omit<Agent, 'id'>>): Promise<Agent>;
+  /** Simulates a run. Log lines stream through `onLog`. */
+  runNow(id: AgentId, onLog?: (line: LogLine) => void): Promise<AgentRun>;
+}
+
+export interface BrandRepo {
+  get(): Promise<BrandBrain>;
+  history(): Promise<BrandVersion[]>;
+  /** Saves and bumps the version (v0.3 -> v0.4). */
+  update(patch: Partial<Omit<BrandBrain, 'version' | 'updatedAt'>>, note: string): Promise<BrandBrain>;
+}
+
+export interface PortfolioRepo {
+  list(): Promise<PortfolioItem[]>;
+  save(items: PortfolioItem[]): Promise<void>;
+}
+
+export interface SettingsRepo {
+  get(): Promise<Settings>;
+  update(patch: Partial<Settings>): Promise<Settings>;
+  /** Restores all demo data. */
+  reset(): Promise<void>;
+}
+
+export interface ActivityRepo {
+  feed(limit?: number): Promise<ActivityEvent[]>;
+  notifications(): Promise<AppNotification[]>;
+  markAllRead(): Promise<void>;
+}
+
+export interface Repos {
+  ideas: IdeasRepo;
+  content: ContentRepo;
+  assets: AssetsRepo;
+  analytics: AnalyticsRepo;
+  agents: AgentsRepo;
+  brand: BrandRepo;
+  portfolio: PortfolioRepo;
+  settings: SettingsRepo;
+  activity: ActivityRepo;
+}

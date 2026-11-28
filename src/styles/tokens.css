@@ -1,0 +1,88 @@
+/*
+ * ADRIOT design tokens — PLACEHOLDER THEME.
+ * This is the single file that controls the look of the app.
+ * Colours are HSL triplets ("H S% L%") so Tailwind can apply opacity.
+ * Final branding (palette, type, logo, motion) will replace this file.
+ */
+
+:root {
+  /* Type */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Shape */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* Layout */
+  --sidebar-width: 15rem;
+  --sidebar-collapsed-width: 4rem;
+  --topbar-height: 3.5rem;
+
+  /* The one accent colour */
+  --accent: 245 70% 58%;
+  --accent-foreground: 0 0% 100%;
+
+  /* Status */
+  --success: 142 64% 34%;
+  --warning: 32 95% 40%;
+  --danger: 0 72% 48%;
+
+  /* Platform colours: badges and chart series only */
+  --platform-ig: 330 78% 52%;
+  --platform-yt: 0 78% 50%;
+  --platform-li: 210 85% 42%;
+  --platform-x: 0 0% 20%;
+
+  /* Content pillar tags */
+  --pillar-1: 245 70% 58%;
+  --pillar-2: 170 65% 38%;
+  --pillar-3: 32 90% 50%;
+  --pillar-4: 330 70% 55%;
+  --pillar-5: 200 80% 45%;
+  --pillar-6: 90 50% 40%;
+
+  /* Light neutrals */
+  --background: 0 0% 99%;
+  --foreground: 0 0% 9%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 9%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 0 0% 38%;
+  --border: 0 0% 88%;
+  --input: 0 0% 85%;
+  --ring: var(--accent);
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.18);
+}
+
+.dark {
+  --accent: 245 85% 70%;
+  --accent-foreground: 0 0% 6%;
+
+  --success: 142 55% 50%;
+  --warning: 38 92% 58%;
+  --danger: 0 80% 64%;
+
+  --platform-x: 0 0% 85%;
+
+  --background: 0 0% 6%;
+  --foreground: 0 0% 95%;
+  --card: 0 0% 9%;
+  --card-foreground: 0 0% 95%;
+  --popover: 0 0% 10%;
+  --popover-foreground: 0 0% 95%;
+  --muted: 0 0% 14%;
+  --muted-foreground: 0 0% 66%;
+  --border: 0 0% 18%;
+  --input: 0 0% 22%;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.7);
+}

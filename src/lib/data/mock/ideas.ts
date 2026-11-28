@@ -1,0 +1,120 @@
+import { nanoid } from 'nanoid';
+import type { ContentPiece, Idea } from '@/types';
+import type { ExpandedBrief, IdeasRepo } from '../repository';
+import { OWNER_ADITYA } from '@/lib/constants';
+import { FORMATS, PILLARS } from '@/mocks/brand';
+import { ownerForStage } from '@/mocks/content';
+import { clone, delay, mutateDb, readDelay } from './store';
+
+export function newContentFromIdea(idea: Idea): ContentPiece {
+  const now = new Date().toISOString();
+  const id = `c_${nanoid(8)}`;
+  return {
+    id,
+    ideaId: idea.id,
+    title: idea.title,
+    pillarId: idea.pillarId,
+    formatId: idea.formatId,
+    stage: 'idea',
+    owner: ownerForStage('idea'),
+    health: 'on_track',
+    thumbUrl: undefined,
+    brief: {
+      goal: 'Grow followers among founders and creative leads.',
+      audience: 'Founders of small studios and in-house creative teams.',
+      hookOptions: [...new Set([idea.hook ?? `${idea.title}.`, 'Here is exactly how it works.', 'Most people get this wrong on day one.'])],
+      keyPoints: idea.notes ? [idea.notes] : [],
+    },
+    scriptVersions: [],
+    shotList: [],
+    assetIds: [],
+    versions: [],
+    comments: [],
+    activity: [{ id: nanoid(), actor: OWNER_ADITYA, text: 'Promoted from Idea Bank', contentId: id, createdAt: now }],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export const mockIdeasRepo: IdeasRepo = {
+  async list() {
+    const db = await readDelay();
+    return clone(db.ideas).sort((a, b) => b.score.total - a.score.total);
+  },
+
+  async signals() {
+    const db = await readDelay();
+    return clone(db.signals);
+  },
+
+  async create(input) {
+    await delay();
+    const brand = 60 + Math.round(Math.random() * 30);
+    const idea: Idea = {
+      id: `idea_${nanoid(8)}`,
+      title: input.title,
+      notes: input.notes,
+      pillarId: input.pillarId ?? PILLARS[0].id,
+      source: 'aditya',
+      platforms: input.platforms?.length ? input.platforms : ['instagram'],
+      score: { total: Math.round(50 * 0.4 + brand * 0.35 + 50 * 0.25), trend: 50, brand, history: 50 },
+      effort: 'M',
+      status: 'new',
+      signalIds: [],
+      createdAt: new Date().toISOString(),
+    };
+    mutateDb((db) => {
+      db.ideas.unshift(idea);
+      db.feed.unshift({ id: nanoid(), actor: OWNER_ADITYA, text: `Aditya added an idea: ${idea.title}`, ideaId: idea.id, createdAt: idea.createdAt });
+    });
+    return clone(idea);
+  },
+
+  async update(id, patch) {
+    await delay();
+    return mutateDb((db) => {
+      const idea = db.ideas.find((i) => i.id === id);
+      if (!idea) throw new Error('Idea not found');
+      Object.assign(idea, patch);
+      return clone(idea);
+    });
+  },
+
+  async archive(id) {
+    await delay();
+    mutateDb((db) => {
+      const idea = db.ideas.find((i) => i.id === id);
+      if (idea) idea.status = 'archived';
+    });
+  },
+
+  async promote(id) {
+    await delay();
+    return mutateDb((db) => {
+      const idea = db.ideas.find((i) => i.id === id);
+      if (!idea) throw new Error('Idea not found');
+      idea.status = 'promoted';
+      const piece = newContentFromIdea(idea);
+      db.content.unshift(piece);
+      db.feed.unshift({ id: nanoid(), actor: OWNER_ADITYA, text: `Promoted to pipeline: ${idea.title}`, contentId: piece.id, createdAt: piece.createdAt });
+      return clone(piece);
+    });
+  },
+
+  async expand(id): Promise<ExpandedBrief> {
+    await delay();
+    await delay();
+    const db = await readDelay();
+    const idea = db.ideas.find((i) => i.id === id);
+    if (!idea) throw new Error('Idea not found');
+    const format = FORMATS.find((f) => f.id === idea.formatId) ?? FORMATS[0];
+    return {
+      ideaId: id,
+      angle: `Show the real workflow behind "${idea.title}", with the final result in the first two seconds.`,
+      outline: format.structure.map((s) => `${s}: ${idea.title.toLowerCase().includes('how') ? 'walk through the step' : 'make the point with a real example'}`),
+      hooks: [idea.hook ?? `${idea.title}.`, 'I tested this so you do not have to.', 'This took 4 hours. It used to take 4 weeks.'],
+      suggestedFormat: format.name,
+      platforms: idea.platforms,
+    };
+  },
+};
