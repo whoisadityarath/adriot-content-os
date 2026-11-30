@@ -120,7 +120,7 @@ export function AnalyticsOverview() {
                   <ul className="space-y-3">
                     {data.insights.slice(0, 6).map((i) => (
                       <li key={i.id} className="flex gap-2 text-sm">
-                        <Lightbulb className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                        <Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
                         <div>
                           <p>{i.text}</p>
                           <p className="text-xs text-muted-foreground">{i.platform && <PlatformBadge platform={i.platform} />} {i.evidence}</p>

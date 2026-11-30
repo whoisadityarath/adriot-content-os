@@ -1,6 +1,7 @@
 import type { Repos } from '../repository';
 import { mockAgentsRepo } from './agents';
 import { mockContentRepo } from './content';
+import { mockExperimentsRepo } from './experiments';
 import { mockIdeasRepo } from './ideas';
 import {
   mockActivityRepo,
@@ -14,6 +15,7 @@ import {
 export const mockRepos: Repos = {
   ideas: mockIdeasRepo,
   content: mockContentRepo,
+  experiments: mockExperimentsRepo,
   assets: mockAssetsRepo,
   analytics: mockAnalyticsRepo,
   agents: mockAgentsRepo,

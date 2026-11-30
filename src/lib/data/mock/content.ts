@@ -5,6 +5,7 @@ import { agentOwner, OWNER_ADITYA, STAGE_LABEL, STAGES } from '@/lib/constants';
 import type { MockDb } from '@/mocks';
 import { buildQA, emptyVersion, ownerForStage } from '@/mocks/content';
 import { createRng } from '@/mocks/rng';
+import { experimentDay, expCode } from '@/lib/experiments';
 import { clone, delay, mutateDb, readDelay } from './store';
 
 const stageIdx = (s: Stage) => STAGES.findIndex((x) => x.id === s);
@@ -36,7 +37,9 @@ function ensureVersions(db: MockDb, piece: ContentPiece) {
   const idea = db.ideas.find((i) => i.id === piece.ideaId);
   const platforms: Platform[] = idea?.platforms.length ? idea.platforms : ['instagram', 'linkedin'];
   const rng = createRng(Date.now());
-  piece.versions = platforms.map((p) => emptyVersion(rng, p, piece.title));
+  const exp = db.experiments.find((e) => e.id === piece.experimentId);
+  const ctx = { formatId: piece.formatId, code: exp ? expCode(exp.number) : undefined, day: exp ? experimentDay(exp) : undefined };
+  piece.versions = platforms.map((p) => emptyVersion(rng, p, piece.title, ctx));
   log(db, piece, agentOwner('repurposer'), `Repurposer created ${platforms.length} platform versions`);
 }
 

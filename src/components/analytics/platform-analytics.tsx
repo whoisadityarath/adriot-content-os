@@ -128,7 +128,7 @@ export function PlatformAnalytics({ platform }: { platform: Platform }) {
                   </div>
                 ))}
               </dl>
-              <Link href={`/content/${open.contentId}`} className="text-sm text-accent hover:underline">Open content piece →</Link>
+              <Link href={`/content/${open.contentId}`} className="text-sm underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Open content piece →</Link>
             </div>
           )}
         </SheetContent>

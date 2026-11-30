@@ -8,6 +8,7 @@ import type {
   BrandBrain,
   BrandVersion,
   ContentPiece,
+  Experiment,
   Idea,
   Insight,
   PortfolioItem,
@@ -18,14 +19,16 @@ import { agentOwner, OWNER_ADITYA } from '@/lib/constants';
 import { buildAgents, buildRuns } from './agents';
 import { buildInsights, buildSnapshots } from './analytics';
 import { buildAssets } from './assets';
-import { buildBrandBrain, buildBrandHistory } from './brand';
+import { buildBrandBrain, buildBrandHistory } from './brand-guide';
 import { buildContent } from './content';
+import { buildExperiments } from './experiments';
 import { buildIdeas, buildSignals } from './ideas';
 import { createRng, DAY, iso, seedNow } from './rng';
 
 /** Shape of the mock "database". Only the mock repositories read this. */
 export interface MockDb {
   seededAt: string;
+  experiments: Experiment[];
   signals: Signal[];
   ideas: Idea[];
   content: ContentPiece[];
@@ -48,12 +51,13 @@ export function buildSeed(now: number = seedNow()): MockDb {
   const rng = createRng(SEED);
   const signals = buildSignals(rng, now);
   const ideas = buildIdeas(rng, now, signals);
-  const content = buildContent(rng, now, ideas);
+  const experiments = buildExperiments(now);
+  const content = buildContent(rng, now, ideas, experiments);
   const assets = buildAssets(rng, now, content);
   const live = content.filter((c) => c.stage === 'live');
 
   const feed: ActivityEvent[] = [
-    { id: 'f1', actor: agentOwner('trend_scout'), text: 'Trend Scout added 6 ideas from X', createdAt: iso(now - 20 * 60_000) },
+    { id: 'f1', actor: agentOwner('trend_scout'), text: 'Trend Scout added 6 ideas from X: "I tried X for 30 days" posts are rising', createdAt: iso(now - 20 * 60_000) },
     { id: 'f2', actor: agentOwner('editor'), text: 'Editor finished a rough cut', contentId: content[8].id, createdAt: iso(now - 50 * 60_000) },
     { id: 'f3', actor: agentOwner('brand_qa'), text: 'Brand QA scored a draft 88/100', contentId: content[11].id, createdAt: iso(now - 2 * 3600_000) },
     { id: 'f4', actor: agentOwner('analytics'), text: 'Analytics run failed: platform API timeout', createdAt: iso(now - 3 * 3600_000) },
@@ -64,6 +68,7 @@ export function buildSeed(now: number = seedNow()): MockDb {
 
   return {
     seededAt: iso(now),
+    experiments,
     signals,
     ideas,
     content,
@@ -78,7 +83,7 @@ export function buildSeed(now: number = seedNow()): MockDb {
       contentId: c.id,
       section: i < 2 ? 'featured' : i === 2 ? 'videos' : 'writing',
       order: i,
-      blurb: 'Short case-study blurb: goal, what we made and the result.',
+      blurb: 'The bet, what happened and the honest result, with the real numbers.',
       visible: true,
     })),
     settings: {

@@ -14,13 +14,13 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { ContentPiece, Pillar, Stage, VideoFormat } from '@/types';
+import type { ContentPiece, Experiment, Pillar, Stage, VideoFormat } from '@/types';
 import { repos } from '@/lib/data';
 import { STAGES } from '@/lib/constants';
 import { cn } from '@/lib/utils/cn';
-import { ContentCard } from './content-card';
+import { ContentCard, type CardContext } from './content-card';
 
-function DraggableCard({ piece, formats }: { piece: ContentPiece; formats: VideoFormat[] }) {
+function DraggableCard({ piece, ctx }: { piece: ContentPiece; ctx: CardContext }) {
   const router = useRouter();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: piece.id });
   return (
@@ -35,12 +35,12 @@ function DraggableCard({ piece, formats }: { piece: ContentPiece; formats: Video
       }}
       className={cn('cursor-grab touch-none rounded-md active:cursor-grabbing', isDragging && 'opacity-40')}
     >
-      <ContentCard piece={piece} formats={formats} />
+      <ContentCard piece={piece} {...ctx} />
     </div>
   );
 }
 
-function Column({ id, stage, label, items, formats }: { id: string; stage: Stage; label: string; items: ContentPiece[]; formats: VideoFormat[] }) {
+function Column({ id, stage, label, items, ctx }: { id: string; stage: Stage; label: string; items: ContentPiece[]; ctx: CardContext }) {
   const { setNodeRef, isOver } = useDroppable({ id, data: { stage } });
   return (
     <section
@@ -54,7 +54,7 @@ function Column({ id, stage, label, items, formats }: { id: string; stage: Stage
       </header>
       <div className="flex min-h-24 flex-col gap-2 p-2 pt-0">
         {items.map((p) => (
-          <DraggableCard key={p.id} piece={p} formats={formats} />
+          <DraggableCard key={p.id} piece={p} ctx={ctx} />
         ))}
       </div>
     </section>
@@ -65,12 +65,14 @@ export function PipelineBoard({
   items,
   formats,
   pillars,
+  experiments,
   swimlanes,
   stageFilter,
 }: {
   items: ContentPiece[];
   formats: VideoFormat[];
   pillars: Pillar[];
+  experiments: Experiment[];
   swimlanes: boolean;
   stageFilter?: Stage;
 }) {
@@ -82,6 +84,7 @@ export function PipelineBoard({
   const view = items.map((p) => (overrides[p.id] ? { ...p, stage: overrides[p.id] } : p));
   const columns = stageFilter ? STAGES.filter((s) => s.id === stageFilter) : STAGES;
   const active = view.find((p) => p.id === activeId);
+  const ctx: CardContext = { formats, pillars, experiments };
 
   const onDragEnd = async (e: DragEndEvent) => {
     setActiveId(undefined);
@@ -117,7 +120,7 @@ export function PipelineBoard({
                   id={`${lane.key}:${s.id}`}
                   stage={s.id}
                   label={s.label}
-                  formats={formats}
+                  ctx={ctx}
                   items={view.filter((p) => p.stage === s.id && (lane.key === 'all' || p.pillarId === lane.key))}
                 />
               ))}
@@ -125,7 +128,7 @@ export function PipelineBoard({
           </div>
         ))}
       </div>
-      <DragOverlay>{active ? <ContentCard piece={active} formats={formats} dragging /> : null}</DragOverlay>
+      <DragOverlay>{active ? <ContentCard piece={active} {...ctx} dragging /> : null}</DragOverlay>
     </DndContext>
   );
 }

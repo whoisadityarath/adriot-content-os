@@ -2,13 +2,14 @@
 
 import { Plus, X } from 'lucide-react';
 import { useState } from 'react';
-import type { Brief, ContentPiece, Pillar } from '@/types';
+import type { Brief, ContentPiece, Experiment, Pillar } from '@/types';
+import { expCode } from '@/lib/experiments';
 import { repos } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Input, Label, Select, Textarea } from '@/components/ui/primitives';
 import { cn } from '@/lib/utils/cn';
 
-export function BriefTab({ piece, pillars }: { piece: ContentPiece; pillars: Pillar[] }) {
+export function BriefTab({ piece, pillars, experiments }: { piece: ContentPiece; pillars: Pillar[]; experiments: Experiment[] }) {
   const [newPoint, setNewPoint] = useState('');
   const save = (brief: Partial<Brief>) => repos.content.update(piece.id, { brief: { ...piece.brief, ...brief } });
   const { brief } = piece;
@@ -26,11 +27,20 @@ export function BriefTab({ piece, pillars }: { piece: ContentPiece; pillars: Pil
         </div>
       </div>
 
-      <div className="max-w-xs space-y-1">
-        <Label htmlFor="pillar">Pillar</Label>
-        <Select id="pillar" value={piece.pillarId} onChange={(e) => repos.content.update(piece.id, { pillarId: e.target.value })}>
-          {pillars.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </Select>
+      <div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)]">
+        <div className="space-y-1">
+          <Label htmlFor="pillar">Pillar</Label>
+          <Select id="pillar" value={piece.pillarId} onChange={(e) => repos.content.update(piece.id, { pillarId: e.target.value })}>
+            {pillars.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="experiment">Experiment (every piece belongs to one)</Label>
+          <Select id="experiment" value={piece.experimentId ?? ''} onChange={(e) => repos.content.update(piece.id, { experimentId: e.target.value || undefined })}>
+            <option value="">No experiment yet</option>
+            {experiments.map((x) => <option key={x.id} value={x.id}>{expCode(x.number)} · {x.title}</option>)}
+          </Select>
+        </div>
       </div>
 
       <fieldset className="space-y-2">

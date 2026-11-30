@@ -3,7 +3,7 @@
 import { X } from 'lucide-react';
 import { useMemo } from 'react';
 import type { Stage } from '@/types';
-import { useContentList, useFormats, usePillars } from '@/hooks/use-data';
+import { useContentList, useFormats, useExperiments, usePillars } from '@/hooks/use-data';
 import { useQueryParams } from '@/hooks/use-query-params';
 import { isPlatform, PLATFORMS, STAGE_LABEL, STAGES } from '@/lib/constants';
 import { AGENT_REGISTRY } from '@/lib/agents/registry';
@@ -16,6 +16,7 @@ import { PipelineBoard } from './pipeline-board';
 export function PipelineView() {
   const content = useContentList();
   const pillars = usePillars();
+  const experiments = useExperiments();
   const formats = useFormats();
   const { get, set } = useQueryParams();
   const stageParam = get('stage');
@@ -63,7 +64,7 @@ export function PipelineView() {
       </div>
       <DataState query={content} skeleton={<GridSkeleton count={8} className="lg:grid-cols-4" />}>
         {() => (
-          <PipelineBoard items={items} formats={formats.data ?? []} pillars={pillars.data ?? []} swimlanes={swimlanes} stageFilter={stageFilter} />
+          <PipelineBoard items={items} formats={formats.data ?? []} pillars={pillars.data ?? []} experiments={experiments.data ?? []} swimlanes={swimlanes} stageFilter={stageFilter} />
         )}
       </DataState>
     </div>

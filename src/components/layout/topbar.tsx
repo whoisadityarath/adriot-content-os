@@ -43,7 +43,7 @@ function NotificationsBell() {
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-3 py-2">
           <p className="text-sm font-medium">Notifications</p>
-          <button type="button" className="text-xs text-accent hover:underline" onClick={() => repos.activity.markAllRead()}>
+          <button type="button" className="text-xs underline decoration-accent decoration-2 underline-offset-4 hover:text-accent" onClick={() => repos.activity.markAllRead()}>
             Mark all read
           </button>
         </div>

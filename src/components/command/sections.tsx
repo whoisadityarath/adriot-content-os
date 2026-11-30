@@ -54,7 +54,7 @@ export function PlatformCards({ snaps, content, settings }: { snaps?: AccountSna
 export function PipelineSnapshot({ content }: { content?: ContentPiece[] }) {
   return (
     <Card>
-      <CardHeader><CardTitle>Pipeline</CardTitle><Link href="/pipeline" className="text-xs text-accent hover:underline">Open board</Link></CardHeader>
+      <CardHeader><CardTitle>Pipeline</CardTitle><Link href="/pipeline" className="text-xs underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Open board</Link></CardHeader>
       <CardContent>
         {!content ? (
           <Skeleton className="h-16" />
@@ -181,7 +181,7 @@ export function Upcoming({ content }: { content?: ContentPiece[] }) {
     .sort((a, b) => a.v.scheduledAt!.localeCompare(b.v.scheduledAt!));
   return (
     <Card>
-      <CardHeader><CardTitle>Upcoming (next 7 days)</CardTitle><Link href="/calendar" className="text-xs text-accent hover:underline">Calendar</Link></CardHeader>
+      <CardHeader><CardTitle>Upcoming (next 7 days)</CardTitle><Link href="/calendar" className="text-xs underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Calendar</Link></CardHeader>
       <CardContent>
         {!content ? (
           <ListSkeleton rows={3} />

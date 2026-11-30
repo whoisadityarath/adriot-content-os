@@ -10,6 +10,8 @@ export const useSignals = () => useRepoQuery(() => repos.ideas.signals(), []);
 export const useContentList = () => useRepoQuery(() => repos.content.list(), []);
 export const useContent = (id: string) => useRepoQuery(() => repos.content.get(id), [id]);
 
+export const useExperiments = () => useRepoQuery(() => repos.experiments.list(), []);
+
 export const useAssets = () => useRepoQuery(() => repos.assets.list(), []);
 
 export const useSnapshots = (range: DateRange, platform?: Platform) =>

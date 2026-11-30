@@ -5,7 +5,8 @@ import { Check, MessageSquareWarning } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { repos } from '@/lib/data';
-import { useContentList } from '@/hooks/use-data';
+import { useContentList, useExperiments, usePillars } from '@/hooks/use-data';
+import { ExperimentTag } from '@/components/common/experiment-tag';
 import { platformMeta } from '@/lib/constants';
 import { formatRelative } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
@@ -20,6 +21,8 @@ import { RequestChangesDialog } from './detail/actions-bar';
 
 export function ApprovalQueue() {
   const content = useContentList();
+  const experiments = useExperiments();
+  const pillars = usePillars();
   const queue = useMemo(() => (content.data ?? []).filter((c) => c.stage === 'awaiting_approval' && !c.approvedAt), [content.data]);
   const [index, setIndex] = useState(0);
   const [checked, setChecked] = useState<string[]>([]);
@@ -53,7 +56,7 @@ export function ApprovalQueue() {
     <div>
       <PageHeader
         title="Approvals"
-        description="Nothing goes public without you. Keys: A approve · R request changes · J/K next/previous."
+        description="Nothing goes out without you. Run the Adriot test first. Keys: A approve · R request changes · J/K next/previous."
         actions={
           checked.length > 0 && (
             <Button size="sm" onClick={() => approve(checked)}>
@@ -94,6 +97,7 @@ export function ApprovalQueue() {
                 <Card className="min-w-0 p-4">
                   <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
                     <div>
+                      <ExperimentTag className="mb-1.5" experiment={experiments.data?.find((x) => x.id === current.experimentId)} pillar={pillars.data?.find((p) => p.id === current.pillarId)} />
                       <Link href={`/content/${current.id}`} className="text-lg font-semibold hover:underline">{current.title}</Link>
                       <p className="text-xs text-muted-foreground">{safeIndex + 1} of {queue.length}</p>
                     </div>

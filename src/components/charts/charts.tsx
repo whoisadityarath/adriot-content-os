@@ -67,8 +67,8 @@ export function TotalsChart({ data }: { data: { date: string; views: number; eng
         <Tooltip {...tooltipStyle} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
         <Line yAxisId="l" type="monotone" dataKey="views" name="Views" stroke={tokenColor('accent')} dot={false} strokeWidth={2} />
-        <Line yAxisId="l" type="monotone" dataKey="engagements" name="Engagements" stroke={tokenColor('pillar-2')} dot={false} strokeWidth={2} />
-        <Line yAxisId="r" type="monotone" dataKey="rate" name="Eng. rate %" stroke={tokenColor('pillar-3')} dot={false} strokeWidth={1.5} strokeDasharray="4 3" />
+        <Line yAxisId="l" type="monotone" dataKey="engagements" name="Engagements" stroke={tokenColor('chart-2')} dot={false} strokeWidth={2} />
+        <Line yAxisId="r" type="monotone" dataKey="rate" name="Eng. rate %" stroke={tokenColor('chart-3')} dot={false} strokeWidth={1.5} strokeDasharray="4 3" />
       </LineChart>
     </ResponsiveContainer>
   );

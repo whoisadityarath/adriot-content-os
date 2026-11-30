@@ -30,7 +30,7 @@ export function StageStepper({ piece }: { piece: ContentPiece }) {
                 aria-current={active ? 'step' : undefined}
                 className={cn(
                   'flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-left text-xs hover:bg-muted',
-                  active && 'bg-accent/10 font-semibold text-accent',
+                  active && 'bg-muted font-semibold text-foreground',
                   !active && !done && 'text-muted-foreground',
                 )}
               >
@@ -38,7 +38,7 @@ export function StageStepper({ piece }: { piece: ContentPiece }) {
                   className={cn(
                     'flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]',
                     done && 'border-success bg-success text-background',
-                    active && 'border-accent',
+                    active && 'border-2 border-accent',
                   )}
                 >
                   {done ? <Check className="size-3" /> : i + 1}

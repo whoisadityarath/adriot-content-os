@@ -3,7 +3,7 @@ import { PublicPortfolio } from '@/components/portfolio/public-portfolio';
 
 export const metadata: Metadata = {
   title: { absolute: 'Aditya · Portfolio' },
-  description: 'Selected work by Aditya, founder of Social Alchemy Lab.',
+  description: 'Aditya, founder of Social Alchemy Lab. Trying everything in my 20s and logging it in public from Bhubaneswar.',
 };
 
 export default function Page() {

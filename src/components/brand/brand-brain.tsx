@@ -11,7 +11,9 @@ import { Badge, Card, PageHeader } from '@/components/ui/primitives';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/overlays';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/controls';
 import { DataState, GridSkeleton } from '@/components/common/states';
-import { IdentityTab, VisualTab, VoiceTab } from './identity-tabs';
+import { IdentityTab, VoiceTab } from './identity-tabs';
+import { PlaybookTab } from './playbook-tab';
+import { VisualTab } from './visual-tab';
 import { EditingGuideTab, FormatsTab, InspirationTab } from './library-tabs';
 
 export type SaveBrand = (patch: Partial<Omit<Brand, 'version' | 'updatedAt'>>, note: string) => Promise<void>;
@@ -53,7 +55,7 @@ export function BrandBrain() {
         <div>
           <PageHeader
             title="Brand Brain"
-            description="The single source of truth every agent reads. Click any text to edit."
+            description="The single source of truth every agent reads. From the Adriot Brand Guidelines. Click any text to edit."
             actions={<VersionLabel brand={b} />}
           />
           {b.placeholder && (
@@ -63,18 +65,20 @@ export function BrandBrain() {
             </Card>
           )}
           <Tabs defaultValue="identity">
-            <TabsList className="mb-4">
+            <TabsList className="mb-4 flex-wrap">
               <TabsTrigger value="identity">Identity</TabsTrigger>
               <TabsTrigger value="voice">Voice</TabsTrigger>
               <TabsTrigger value="visual">Visual identity</TabsTrigger>
-              <TabsTrigger value="inspiration">Inspiration</TabsTrigger>
-              <TabsTrigger value="formats">Video formats</TabsTrigger>
+              <TabsTrigger value="playbook">Playbook</TabsTrigger>
+              <TabsTrigger value="formats">Formats</TabsTrigger>
               <TabsTrigger value="editing">Editing style</TabsTrigger>
+              <TabsTrigger value="inspiration">Creators to study</TabsTrigger>
             </TabsList>
             <TabsContent value="identity"><IdentityTab brand={b} save={save} /></TabsContent>
             <TabsContent value="voice"><VoiceTab brand={b} save={save} /></TabsContent>
             <TabsContent value="visual"><VisualTab brand={b} save={save} /></TabsContent>
             <TabsContent value="inspiration"><InspirationTab brand={b} save={save} /></TabsContent>
+            <TabsContent value="playbook"><PlaybookTab brand={b} save={save} /></TabsContent>
             <TabsContent value="formats"><FormatsTab brand={b} save={save} /></TabsContent>
             <TabsContent value="editing"><EditingGuideTab brand={b} save={save} /></TabsContent>
           </Tabs>

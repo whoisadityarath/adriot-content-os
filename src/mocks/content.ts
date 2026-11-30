@@ -1,6 +1,8 @@
 import type {
   AgentId,
+  AspectRatio,
   ContentPiece,
+  Experiment,
   Idea,
   Owner,
   Platform,
@@ -9,10 +11,11 @@ import type {
   QAReport,
   Stage,
   VersionKind,
-  AspectRatio,
 } from '@/types';
 import { agentOwner, OWNER_ADITYA } from '@/lib/constants';
-import { FORMATS } from './brand';
+import { experimentDay, expCode } from '@/lib/experiments';
+import { FORMATS, PILLARS } from './brand';
+import { ADRIOT_TEST } from './brand-guide';
 import { DAY, iso, type Rng } from './rng';
 
 const STAGE_PLAN: [Stage, number][] = [
@@ -44,34 +47,59 @@ export function ownerForStage(stage: Stage): Owner {
   return STAGE_OWNER[stage];
 }
 
-const KIND: Record<Platform, [VersionKind, AspectRatio]> = {
-  instagram: ['reel', '9:16'],
-  youtube: ['short', '9:16'],
-  linkedin: ['post', '4:5'],
-  x: ['thread', '16:9'],
-};
-
-export function captionFor(platform: Platform, title: string): string {
+/** Kind and aspect ratio of a platform version, from the source format. */
+function kindFor(platform: Platform, formatId = ''): [VersionKind, AspectRatio] {
+  const textOnly = formatId.startsWith('f_x_') || formatId.startsWith('f_li_');
+  const long = (FORMATS.find((x) => x.id === formatId)?.lengthSec[1] ?? 0) > 300;
   switch (platform) {
-    case 'instagram':
-      return `${title}.\n\nSave this for your next project and tell me which step surprised you.`;
     case 'youtube':
-      return `${title}. In this video I walk through the full workflow, the tools I used and what I would do differently.`;
+      return long ? ['long_video', '16:9'] : ['short', '9:16'];
+    case 'instagram':
+      return formatId === 'f_carousel' ? ['carousel', '4:5'] : ['reel', '9:16'];
     case 'linkedin':
-      return `${title}.\n\nThree things I learned:\n1. Start from the result.\n2. Keep the team small.\n3. Ship, then polish.\n\nWhat would you add?`;
+      return formatId === 'f_carousel' ? ['carousel', '4:5'] : ['post', textOnly ? '4:5' : '16:9'];
     case 'x':
-      return `${title}. A short thread 🧵\n\n1/ The setup and the goal.\n\n2/ The workflow, step by step.\n\n3/ What I would change next time.`;
+      return !textOnly || formatId === 'f_x_thread' || formatId === 'f_x_article' ? ['thread', '16:9'] : ['tweet', '16:9'];
   }
 }
 
-export function emptyVersion(rng: Rng, platform: Platform, title: string): PlatformVersion {
-  const [kind, aspectRatio] = KIND[platform];
+export interface CaptionContext {
+  /** e.g. "EXP 031" */
+  code?: string;
+  day?: number;
+}
+
+/** Draft copy that follows the platform rules in the Brand Brain. */
+export function captionFor(platform: Platform, title: string, ctx: CaptionContext = {}): string {
+  const code = ctx.code ?? 'EXP 000';
+  const day = ctx.day ?? 1;
+  switch (platform) {
+    case 'instagram':
+      return `${title}.\n\n${code} · day ${day}. The plan looked simple on paper.\nDay 3 it broke.\nOne number changed my mind: ₹42,000.\nHere is what I did next, and what still didn’t work.\n\nComment "LOG" and I’ll send you the scoreboard.`;
+    case 'youtube':
+      return `${title}. ${code}: the bet, the scoreboard and the honest result.\n\n00:00 · THE HOOK\n00:30 · 01 · THE BET\n01:30 · 02 · DAY 1\n04:30 · 03 · THE STRUGGLE\n09:00 · 04 · THE RESULT\n11:00 · 05 · THE STILL`;
+    case 'linkedin':
+      return `${title}.\n\nIt cost us more than money.\n\n${code}, day ${day}.\nThe brief was clear.\nThe follow-up was not.\nWe went quiet for 4 days.\nThe client did not.\n\nWhat I changed:\n1. One owner per client.\n2. Replies within 24 hours.\n3. Numbers in every update.\n\nStill figuring this out. How do you keep clients in the loop?`;
+    case 'x':
+      return `${code.toLowerCase()} · day ${day}\n\n${title.toLowerCase()}.\n\none number: ₹42,000 spent, 11 retailers.\n\nwhat didn’t work: the plan i made on day 1.\n\nstill figuring out where the line is.`;
+  }
+}
+
+const HASHTAGS: Record<Platform, string[]> = {
+  instagram: ['buildinpublic', 'bhubaneswar', 'aiagents', 'founderlife'],
+  youtube: [],
+  linkedin: ['buildinpublic'],
+  x: [],
+};
+
+export function emptyVersion(rng: Rng, platform: Platform, title: string, opts: { formatId?: string } & CaptionContext = {}): PlatformVersion {
+  const [kind, aspectRatio] = kindFor(platform, opts.formatId);
   return {
     id: rng.id('ver'),
     platform,
     kind,
-    caption: captionFor(platform, title),
-    hashtags: platform === 'instagram' ? ['aifilm', 'creativeai', 'studiolife'] : platform === 'linkedin' ? ['AI', 'Founders'] : [],
+    caption: captionFor(platform, title, opts),
+    hashtags: [...HASHTAGS[platform]],
     aspectRatio,
     assetIds: [],
   };
@@ -111,14 +139,18 @@ function metricsFor(rng: Rng, platform: Platform, publishedAt: number): PostMetr
   return m;
 }
 
+/** Brand QA runs the Adriot test plus the writing and video don'ts. */
 export function buildQA(rng: Rng, createdAt: number): QAReport {
+  const r = (pass: number, miss: 'warn' | 'fail' = 'warn') => (rng.next() < pass ? 'pass' : miss);
   const checks: QAReport['checks'] = [
-    { rule: 'Hook lands in the first 2 seconds', result: rng.next() > 0.25 ? 'pass' : 'warn', fix: 'Open on the final result.' },
-    { rule: 'Matches a content pillar', result: 'pass' },
-    { rule: 'Voice: casual, not hypey', result: rng.next() > 0.3 ? 'pass' : 'warn', note: 'Uses "game-changer" once.', fix: 'Replace with a concrete number.' },
-    { rule: 'No topics from the avoid list', result: 'pass' },
-    { rule: 'Captions on every spoken line', result: rng.next() > 0.2 ? 'pass' : 'fail', note: 'Missing captions 0:32–0:38.', fix: 'Re-export captions from the edit.' },
-    { rule: 'Clear CTA at the end', result: rng.next() > 0.4 ? 'pass' : 'warn', fix: 'Add a question to drive comments.' },
+    { rule: ADRIOT_TEST[0], result: 'pass' },
+    { rule: ADRIOT_TEST[1], result: r(0.75, 'fail'), note: 'No number in the first 5 seconds.', fix: 'Put the scoreboard number on screen in JetBrains Mono.' },
+    { rule: ADRIOT_TEST[2], result: r(0.8), note: 'Two orange words on the thumbnail plus an orange tag.', fix: 'Keep one orange word; make the tag Bone.' },
+    { rule: ADRIOT_TEST[3], result: r(0.85), note: 'Reads like a generic AI explainer.', fix: 'Add a Bhubaneswar or godown shot in the first 10 seconds.' },
+    { rule: ADRIOT_TEST[4], result: r(0.7, 'fail'), note: 'Only wins are shown.', fix: 'Add one honest line about what didn’t work.' },
+    { rule: 'Hook in the first 2 seconds (no "Hey guys, welcome back")', result: r(0.8), fix: 'Start mid-action with a text hook on screen.' },
+    { rule: 'No jargon or engagement bait', result: r(0.85), note: 'Uses "leverage" once.', fix: 'Say "use" instead.' },
+    { rule: 'Captions on every reel, clear of face and buttons', result: r(0.8, 'fail'), note: 'Captions missing 0:32–0:38.', fix: 'Re-export captions from the edit.' },
   ];
   const score = Math.round(
     (checks.reduce((s, c) => s + (c.result === 'pass' ? 1 : c.result === 'warn' ? 0.5 : 0), 0) / checks.length) * 100,
@@ -126,10 +158,11 @@ export function buildQA(rng: Rng, createdAt: number): QAReport {
   return { score, checks, createdAt: iso(createdAt) };
 }
 
-const SCRIPT = (title: string) =>
-  `<h2>Hook</h2><p>${title}. Here is exactly how.</p><h2>Body</h2><p>Start with the problem most people hit. Then walk through the three steps, showing the screen for each.</p><h2>CTA</h2><p>Comment "workflow" and I will send the template.</p>`;
+/** A beat sheet, not a word-for-word script (Brand Guidelines §6). */
+export const SCRIPT = (title: string, code = 'EXP 000') =>
+  `<h2>Hook</h2><p>${title}. Start mid-action. ${code} tag on screen with the sound sting.</p><h2>Stakes</h2><p>The goal, the rules, the budget in rupees and the clock in days. Scoreboard appears.</p><h2>Three beats</h2><ol><li>The naive plan and the first win.</li><li>The setback, with the real number.</li><li>What I changed.</li></ol><h2>Result</h2><p>The honest outcome, including what didn’t work.</p><h2>Lesson</h2><p>One THINK line about being in my 20s. Instrument Serif on screen.</p>`;
 
-export function buildContent(rng: Rng, now: number, ideas: Idea[]): ContentPiece[] {
+export function buildContent(rng: Rng, now: number, ideas: Idea[], experiments: Experiment[]): ContentPiece[] {
   const pieces: ContentPiece[] = [];
   let ideaIdx = 0;
   const stageIndex = (s: Stage) => STAGE_PLAN.findIndex(([x]) => x === s);
@@ -138,9 +171,11 @@ export function buildContent(rng: Rng, now: number, ideas: Idea[]): ContentPiece
       const idea = ideas[ideaIdx++];
       const createdAt = now - rng.int(10, 70) * DAY;
       const after = (s: Stage) => stageIndex(stage) >= stageIndex(s);
-      const platforms: Platform[] = stage === 'live' ? ['instagram', 'youtube', 'linkedin', 'x'] : idea.platforms;
       const scriptAuthor: AgentId = 'script_writer';
-      const versions = after('repurposing') ? platforms.map((p) => emptyVersion(rng, p, idea.title)) : [];
+      const exp = experiments.find((e) => e.id === idea.experimentId);
+      const code = exp ? expCode(exp.number) : undefined;
+      const ctx = { formatId: idea.formatId, code, day: exp ? experimentDay(exp, now) : undefined };
+      const versions = after('repurposing') ? idea.platforms.map((p) => emptyVersion(rng, p, idea.title, ctx)) : [];
       let approvedAt: string | undefined;
       if (stage === 'scheduled' || stage === 'live' || (stage === 'awaiting_approval' && k === 0)) {
         approvedAt = iso(now - rng.int(1, 3) * DAY);
@@ -159,11 +194,13 @@ export function buildContent(rng: Rng, now: number, ideas: Idea[]): ContentPiece
         });
       }
       const format = FORMATS.find((f) => f.id === idea.formatId);
+      const pillar = PILLARS.find((p) => p.id === idea.pillarId)?.name ?? '';
       pieces.push({
         id: `c${pieces.length + 1}`,
         ideaId: idea.id,
         title: idea.title,
         pillarId: idea.pillarId,
+        experimentId: idea.experimentId,
         formatId: idea.formatId,
         stage,
         owner: ownerForStage(stage),
@@ -172,16 +209,21 @@ export function buildContent(rng: Rng, now: number, ideas: Idea[]): ContentPiece
         approvedAt,
         thumbUrl: `/placeholder/thumb-${(pieces.length % 6) + 1}.svg`,
         brief: {
-          goal: 'Grow followers among founders and creative leads; drive saves.',
-          audience: 'Founders of small studios and in-house creative teams.',
-          hookOptions: [...new Set([idea.hook ?? `${idea.title}.`, `${idea.title}. Here is exactly how.`, 'Most people get this wrong on day one.', 'I tested this so you do not have to.'])].slice(0, 3),
+          goal: `Show how ${code ?? 'the experiment'} is going with one real number. Earn shares from people who want to build something.`,
+          audience: '18–28 year olds in India and abroad who want to build something but don’t know which thing yet.',
+          hookOptions: [...new Set([idea.hook ?? `${idea.title}.`, `${idea.title}. Here’s what happened.`, 'I tracked every rupee for 30 days.'])].slice(0, 3),
           chosenHook: after('scripting') ? 0 : undefined,
-          keyPoints: ['Show the final result first', 'Walk through 3 steps', 'Share one honest mistake'],
+          keyPoints: [
+            `Experiment tag in the first 3 seconds: ${code ?? 'EXP ???'} · ${pillar}`,
+            'One real number or receipt',
+            'One honest line about what didn’t work',
+            'End with one THINK line',
+          ],
         },
         scriptVersions: after('scripting')
           ? Array.from({ length: rng.int(1, 3) }, (_, i) => ({
               id: rng.id('sv'),
-              body: SCRIPT(idea.title),
+              body: SCRIPT(idea.title, code),
               author: i === 0 ? agentOwner(scriptAuthor) : OWNER_ADITYA,
               createdAt: iso(createdAt + (i + 1) * DAY),
             }))
@@ -192,7 +234,7 @@ export function buildContent(rng: Rng, now: number, ideas: Idea[]): ContentPiece
         qa: after('brand_qa') ? buildQA(rng, now - DAY) : undefined,
         comments:
           stage === 'awaiting_approval'
-            ? [{ id: rng.id('cm'), author: agentOwner('brand_qa'), body: 'QA passed with minor warnings. Captions fixed.', createdAt: iso(now - 5 * 3600_000) }]
+            ? [{ id: rng.id('cm'), author: agentOwner('brand_qa'), body: 'Adriot test passed with warnings. Added one honest line about what didn’t work.', createdAt: iso(now - 5 * 3600_000) }]
             : [],
         activity: [
           { id: rng.id('act'), actor: agentOwner('strategist'), text: 'Promoted from Idea Bank', contentId: `c${pieces.length + 1}`, createdAt: iso(createdAt) },

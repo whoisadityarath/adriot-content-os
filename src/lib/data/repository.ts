@@ -14,6 +14,8 @@ import type {
   BrandVersion,
   ContentPiece,
   DateRange,
+  Experiment,
+  ExperimentStatus,
   Idea,
   Insight,
   LogLine,
@@ -30,6 +32,7 @@ export interface NewIdeaInput {
   title: string;
   notes?: string;
   pillarId?: string;
+  experimentId?: string;
   platforms?: Platform[];
 }
 
@@ -119,6 +122,22 @@ export interface AgentsRepo {
   runNow(id: AgentId, onLog?: (line: LogLine) => void): Promise<AgentRun>;
 }
 
+export interface NewExperimentInput {
+  title: string;
+  pillarId: string;
+  bet: string;
+  clockDays?: number;
+}
+
+/** The Log. Numbers are assigned in order and never reused. */
+export interface ExperimentsRepo {
+  list(): Promise<Experiment[]>;
+  create(input: NewExperimentInput): Promise<Experiment>;
+  update(id: string, patch: Partial<Omit<Experiment, 'id' | 'number'>>): Promise<Experiment>;
+  /** Ending statuses (shipped, failed, killed) set endedAt. */
+  setStatus(id: string, status: ExperimentStatus, lesson?: string): Promise<Experiment>;
+}
+
 export interface BrandRepo {
   get(): Promise<BrandBrain>;
   history(): Promise<BrandVersion[]>;
@@ -147,6 +166,7 @@ export interface ActivityRepo {
 export interface Repos {
   ideas: IdeasRepo;
   content: ContentRepo;
+  experiments: ExperimentsRepo;
   assets: AssetsRepo;
   analytics: AnalyticsRepo;
   agents: AgentsRepo;

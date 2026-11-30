@@ -2,7 +2,7 @@ import { Bot, User } from 'lucide-react';
 import type { Health, Owner, Pillar, Platform, Stage } from '@/types';
 import { platformMeta, STAGE_LABEL, USERS } from '@/lib/constants';
 import { agentName } from '@/lib/agents/registry';
-import { cn, tokenColor } from '@/lib/utils/cn';
+import { cn } from '@/lib/utils/cn';
 import { Badge } from '@/components/ui/primitives';
 
 const platformClass: Record<Platform, string> = {
@@ -52,8 +52,8 @@ export function HealthPill({ health }: { health: Health }) {
 export function PillarTag({ pillar }: { pillar?: Pillar }) {
   if (!pillar) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span className="size-2 rounded-full" style={{ backgroundColor: tokenColor(pillar.color) }} aria-hidden />
+    // Pillars are told apart by their tag word, never by colour.
+    <span className="inline-flex items-center font-mono text-[11px] font-medium uppercase tracking-wide text-muted-foreground" title={pillar.description}>
       {pillar.name}
     </span>
   );
@@ -71,7 +71,7 @@ export function OwnerAvatar({ owner, showName = false }: { owner: Owner; showNam
       <span
         className={cn(
           'inline-flex size-6 items-center justify-center rounded-full text-[10px] font-semibold',
-          isAgent ? 'bg-accent/15 text-accent' : 'bg-foreground text-background',
+          isAgent ? 'border bg-muted text-foreground' : 'bg-foreground text-background',
         )}
         aria-hidden
       >

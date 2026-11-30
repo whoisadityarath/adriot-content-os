@@ -5,7 +5,7 @@ import { useContentList, usePortfolio, useSnapshots } from '@/hooks/use-data';
 import { latestByPlatform } from '@/lib/analytics';
 import { PLATFORM_IDS, PLATFORMS } from '@/lib/constants';
 import { formatCompact } from '@/lib/utils/format';
-import { Logo } from '@/components/layout/logo';
+import { Logo, Underline } from '@/components/layout/logo';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Skeleton } from '@/components/ui/primitives';
 import { Thumb } from '@/components/content/content-card';
@@ -32,8 +32,11 @@ export function PublicPortfolio() {
       </header>
       <main className="mx-auto max-w-5xl px-4 pb-16">
         <section className="py-12 md:py-20">
-          <p className="text-sm text-muted-foreground">Aditya · Founder, Social Alchemy Lab</p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-semibold tracking-tight md:text-5xl">Making better creative work, faster, with AI — built in public.</h1>
+          <p className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Aditya · Founder, Social Alchemy Lab · Bhubaneswar</p>
+          <h1 className="mt-4 max-w-3xl text-3xl font-bold leading-tight tracking-tight md:text-5xl">
+            I’m trying everything in my 20s so you can see what <Underline>actually works.</Underline>
+          </h1>
+          <p className="mt-4 font-serif text-xl italic text-muted-foreground md:text-2xl">Logging everything I try in my 20s.</p>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Social links">
             {PLATFORMS.map((p) => (
               <li key={p.id}>
@@ -46,9 +49,9 @@ export function PublicPortfolio() {
         </section>
 
         <section aria-label="Stats" className="grid grid-cols-2 gap-4 border-y py-6 md:grid-cols-3">
-          <div><p className="text-2xl font-semibold tabular-nums">{followers !== undefined ? formatCompact(followers) : '…'}</p><p className="text-sm text-muted-foreground">Followers across platforms</p></div>
-          <div><p className="text-2xl font-semibold tabular-nums">{views !== undefined ? formatCompact(views) : '…'}</p><p className="text-sm text-muted-foreground">Views in 90 days</p></div>
-          <div><p className="text-2xl font-semibold tabular-nums">{visible.length || '…'}</p><p className="text-sm text-muted-foreground">Featured projects</p></div>
+          <div><p className="font-mono text-2xl font-medium tabular-nums">{followers !== undefined ? formatCompact(followers) : '…'}</p><p className="text-sm text-muted-foreground">Followers across platforms</p></div>
+          <div><p className="font-mono text-2xl font-medium tabular-nums">{views !== undefined ? formatCompact(views) : '…'}</p><p className="text-sm text-muted-foreground">Views in 90 days</p></div>
+          <div><p className="font-mono text-2xl font-medium tabular-nums">{visible.length || '…'}</p><p className="text-sm text-muted-foreground">Featured projects</p></div>
         </section>
 
         {!ready ? (
@@ -70,7 +73,7 @@ export function PublicPortfolio() {
                         <Thumb src={piece.thumbUrl} alt={piece.title} className="aspect-video w-full" />
                         <h3 className="mt-3 font-medium">{piece.title}</h3>
                         {item.blurb && <p className="mt-1 text-sm text-muted-foreground">{item.blurb}</p>}
-                        {views > 0 && <p className="mt-1 text-xs text-muted-foreground">{formatCompact(views)} views</p>}
+                        {views > 0 && <p className="mt-1 font-mono text-xs text-muted-foreground">{formatCompact(views)} views</p>}
                       </article>
                     );
                   })}
@@ -81,9 +84,9 @@ export function PublicPortfolio() {
         )}
 
         <section id="contact" className="mt-16 rounded-lg border p-8 text-center">
-          <h2 className="text-xl font-semibold">Work with Aditya</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Brand films, AI production and creative strategy.</p>
-          <a href="#contact" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md bg-accent px-6 text-sm font-medium text-accent-foreground hover:bg-accent/90">
+          <h2 className="text-xl font-semibold">Work with Social Alchemy Lab</h2>
+          <p className="mt-2 text-sm text-muted-foreground">AI creative studio from Bhubaneswar: brand films, AI production and content systems.</p>
+          <a href="#contact" className="mt-4 inline-flex h-10 items-center gap-2 rounded-md bg-foreground px-6 text-sm font-medium text-background hover:bg-foreground/85">
             <Mail className="size-4" /> Get in touch
           </a>
           <p className="mt-2 text-xs text-muted-foreground">Contact email to be added.</p>

@@ -27,7 +27,7 @@ export function SignalsSheet({ open, onOpenChange, signals, ideaTitle }: { open:
                 <p className="mt-1 text-xs text-muted-foreground">
                   {s.metric.label}: <span className="font-medium text-foreground">{formatCompact(s.metric.value)}</span>
                 </p>
-                <a href={s.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-accent hover:underline">
+                <a href={s.sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">
                   Source post <ExternalLink className="size-3" />
                 </a>
               </li>

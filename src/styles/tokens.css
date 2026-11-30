@@ -1,88 +1,103 @@
 /*
- * ADRIOT design tokens — PLACEHOLDER THEME.
+ * ADRIOT design tokens — from Adriot Brand Guidelines (Nov 30, 2026).
  * This is the single file that controls the look of the app.
  * Colours are HSL triplets ("H S% L%") so Tailwind can apply opacity.
- * Final branding (palette, type, logo, motion) will replace this file.
+ *
+ * Three colours only: Ink #111014, Bone #F3EEE4, Signal Orange #E8492A.
+ * - Dark theme (default) = Ink base, Bone text. Light theme = Bone base, Ink text.
+ * - Every "grey" below is Bone or Ink at an opacity, pre-mixed. No new greys.
+ * - Signal Orange is the rare highlight: experiment status, active item, one key word.
+ * - Status and platform colours are app-state and chart colours only. Never use
+ *   them in content (thumbnails, captions, carousels).
+ * Fonts: Space Grotesk (headline/body), Instrument Serif italic (one reflect line),
+ * JetBrains Mono (real numbers, dates, experiment tags).
  */
 
 :root {
-  /* Type */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  /* Brand colours (reference) */
+  --ink: 255 11% 7%;
+  --bone: 40 38% 92%;
+  --signal: 10 81% 54%;
 
-  /* Shape */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  /* Type */
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Shape: slight rounded corners, no shadows or glow */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 
   /* Layout */
   --sidebar-width: 15rem;
   --sidebar-collapsed-width: 4rem;
   --topbar-height: 3.5rem;
 
-  /* The one accent colour */
-  --accent: 245 70% 58%;
-  --accent-foreground: 0 0% 100%;
+  /* The one accent: Signal Orange */
+  --accent: var(--signal);
+  --accent-foreground: var(--ink);
 
-  /* Status */
-  --success: 142 64% 34%;
-  --warning: 32 95% 40%;
-  --danger: 0 72% 48%;
+  /* Status (app state only) */
+  --success: 145 35% 32%;
+  --warning: 34 70% 38%;
+  --danger: 10 75% 42%; /* Signal Orange, darkened for small text on Bone */
 
   /* Platform colours: badges and chart series only */
-  --platform-ig: 330 78% 52%;
-  --platform-yt: 0 78% 50%;
-  --platform-li: 210 85% 42%;
-  --platform-x: 0 0% 20%;
+  --platform-ig: 330 60% 48%;
+  --platform-yt: 0 65% 48%;
+  --platform-li: 210 60% 40%;
+  --platform-x: var(--ink);
 
-  /* Content pillar tags */
-  --pillar-1: 245 70% 58%;
-  --pillar-2: 170 65% 38%;
-  --pillar-3: 32 90% 50%;
-  --pillar-4: 330 70% 55%;
-  --pillar-5: 200 80% 45%;
-  --pillar-6: 90 50% 40%;
+  /* Chart series that are not platforms */
+  --chart-1: var(--signal);
+  --chart-2: 255 11% 7%;
+  --chart-3: 255 4% 44%;
 
-  /* Light neutrals */
-  --background: 0 0% 99%;
-  --foreground: 0 0% 9%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 9%;
-  --muted: 0 0% 95%;
-  --muted-foreground: 0 0% 38%;
-  --border: 0 0% 88%;
-  --input: 0 0% 85%;
-  --ring: var(--accent);
+  /* Light theme: Bone base, Ink text */
+  --background: var(--bone);
+  --foreground: var(--ink);
+  --card: 40 38% 94%;
+  --card-foreground: var(--ink);
+  --popover: 40 38% 95%;
+  --popover-foreground: var(--ink);
+  --muted: 40 22% 86%; /* Ink at 8% on Bone */
+  --muted-foreground: 255 4% 40%; /* Ink at 60% on Bone */
+  --border: 40 14% 78%; /* Ink at 15% on Bone */
+  --input: 40 10% 70%;
+  --ring: var(--signal);
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 12px 32px -12px hsl(var(--ink) / 0.25);
 }
 
 .dark {
-  --accent: 245 85% 70%;
-  --accent-foreground: 0 0% 6%;
+  --accent-foreground: var(--ink);
 
-  --success: 142 55% 50%;
-  --warning: 38 92% 58%;
-  --danger: 0 80% 64%;
+  --success: 145 30% 58%;
+  --warning: 38 65% 60%;
+  --danger: var(--signal);
 
-  --platform-x: 0 0% 85%;
+  --platform-ig: 330 60% 64%;
+  --platform-yt: 0 65% 62%;
+  --platform-li: 210 60% 62%;
+  --platform-x: var(--bone);
 
-  --background: 0 0% 6%;
-  --foreground: 0 0% 95%;
-  --card: 0 0% 9%;
-  --card-foreground: 0 0% 95%;
-  --popover: 0 0% 10%;
-  --popover-foreground: 0 0% 95%;
-  --muted: 0 0% 14%;
-  --muted-foreground: 0 0% 66%;
-  --border: 0 0% 18%;
-  --input: 0 0% 22%;
+  --chart-2: 40 38% 92%;
+  --chart-3: 40 8% 58%;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.7);
+  /* Dark theme: Ink base, Bone text */
+  --background: var(--ink);
+  --foreground: var(--bone);
+  --card: 255 8% 9%;
+  --card-foreground: var(--bone);
+  --popover: 255 7% 11%;
+  --popover-foreground: var(--bone);
+  --muted: 40 4% 14%; /* Bone at 8% on Ink */
+  --muted-foreground: 40 8% 58%; /* Bone at 60% on Ink */
+  --border: 40 4% 20%; /* Bone at 15% on Ink */
+  --input: 40 4% 26%;
+
+  --shadow-lg: 0 12px 32px -12px rgb(0 0 0 / 0.7);
 }

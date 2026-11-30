@@ -9,7 +9,7 @@ export function KpiCard({ label, value, delta, deltaLabel, spark, footer }: { la
     <Card className="p-4">
       <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-baseline gap-2">
-        <p className="text-2xl font-semibold tabular-nums">{value}</p>
+        <p className="font-mono text-2xl font-medium tabular-nums">{value}</p>
         {delta !== undefined && (
           <span className={cn('inline-flex items-center gap-0.5 text-xs', delta >= 0 ? 'text-success' : 'text-danger')}>
             {delta >= 0 ? <TrendingUp className="size-3" aria-hidden /> : <TrendingDown className="size-3" aria-hidden />}

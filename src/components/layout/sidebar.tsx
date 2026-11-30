@@ -31,7 +31,7 @@ function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: 
                       collapsed && 'justify-center',
                     )}
                   >
-                    <item.icon className="size-4 shrink-0" aria-hidden />
+                    <item.icon className={cn('size-4 shrink-0', active && 'text-accent')} aria-hidden />
                     {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
                   </Link>
                 </li>

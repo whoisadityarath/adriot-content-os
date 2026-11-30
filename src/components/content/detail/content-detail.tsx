@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { useContent, usePillars } from '@/hooks/use-data';
+import { useContent, useExperiments, usePillars } from '@/hooks/use-data';
+import { ExperimentTag } from '@/components/common/experiment-tag';
 import { Card } from '@/components/ui/primitives';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/controls';
 import { HealthPill, OwnerAvatar, PillarTag, StagePill } from '@/components/common/badges';
@@ -18,12 +19,13 @@ import { VersionsTab } from './versions-tab';
 export function ContentDetail({ id }: { id: string }) {
   const content = useContent(id);
   const pillars = usePillars();
+  const experiments = useExperiments();
 
   return (
     <DataState query={content} skeleton={<GridSkeleton count={3} />}>
       {(piece) =>
         !piece ? (
-          <EmptyState title="Content not found" description="It may have been removed." action={<Link href="/pipeline" className="text-sm text-accent hover:underline">Back to Pipeline</Link>} />
+          <EmptyState title="Content not found" description="It may have been removed." action={<Link href="/pipeline" className="text-sm underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Back to Pipeline</Link>} />
         ) : (
           <div>
             <Link href="/pipeline" className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
@@ -31,6 +33,7 @@ export function ContentDetail({ id }: { id: string }) {
             </Link>
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
+                <ExperimentTag className="mb-2" experiment={experiments.data?.find((x) => x.id === piece.experimentId)} pillar={pillars.data?.find((p) => p.id === piece.pillarId)} />
                 <h1 className="text-xl font-semibold tracking-tight">{piece.title}</h1>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <StagePill stage={piece.stage} />
@@ -56,7 +59,7 @@ export function ContentDetail({ id }: { id: string }) {
                     <TabsTrigger value="qa">Brand QA</TabsTrigger>
                     <TabsTrigger value="performance" disabled={piece.stage !== 'live'}>Performance</TabsTrigger>
                   </TabsList>
-                  <TabsContent value="brief"><BriefTab piece={piece} pillars={pillars.data ?? []} /></TabsContent>
+                  <TabsContent value="brief"><BriefTab piece={piece} pillars={pillars.data ?? []} experiments={experiments.data ?? []} /></TabsContent>
                   <TabsContent value="script"><ScriptTab piece={piece} /></TabsContent>
                   <TabsContent value="assets"><AssetsTab piece={piece} /></TabsContent>
                   <TabsContent value="versions"><VersionsTab piece={piece} /></TabsContent>

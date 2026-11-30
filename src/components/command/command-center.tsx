@@ -8,6 +8,7 @@ import { KpiCard } from '@/components/charts/kpi-card';
 import { Skeleton } from '@/components/ui/primitives';
 import { ErrorState } from '@/components/common/states';
 import { ActivityFeed, NeedsYou, PipelineSnapshot, PlatformCards, TopPerformer, Upcoming } from './sections';
+import { RunningExperiments } from './running-experiments';
 
 function greeting() {
   const h = hourInZone();
@@ -61,7 +62,7 @@ export function CommandCenter() {
           <p className="mt-1 text-sm text-muted-foreground">{formatDate(new Date(), 'long')}</p>
         </div>
         <div className="max-w-xl rounded-lg border bg-card px-4 py-3 text-sm">
-          <p className="text-xs font-medium text-accent">Today’s focus · Strategist</p>
+          <p className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Today’s focus · Strategist</p>
           {topIdea ? <p className="mt-0.5">Film “{topIdea.title}” — highest scoring idea ({topIdea.score.total}). Clear the approval queue before 6pm.</p> : <Skeleton className="mt-1 h-4 w-72" />}
         </div>
       </section>
@@ -84,6 +85,8 @@ export function CommandCenter() {
       </section>
 
       <PlatformCards snaps={snaps.data} content={content.data} settings={settings.data} />
+
+      <RunningExperiments />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

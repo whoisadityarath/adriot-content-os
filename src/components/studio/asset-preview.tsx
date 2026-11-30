@@ -52,7 +52,7 @@ export function AssetPreview({ asset, content, onClose }: { asset?: Asset; conte
               {asset.contentIds.length === 0 && <li className="text-muted-foreground">Not linked to any content piece.</li>}
               {asset.contentIds.map((id) => (
                 <li key={id} className="flex items-center justify-between gap-2">
-                  <Link href={`/content/${id}`} className="text-accent hover:underline">{content.find((c) => c.id === id)?.title ?? id}</Link>
+                  <Link href={`/content/${id}`} className="underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">{content.find((c) => c.id === id)?.title ?? id}</Link>
                   <Button variant="ghost" size="sm" onClick={() => repos.assets.unlink(asset.id, id)}><Unlink /> Unlink</Button>
                 </li>
               ))}

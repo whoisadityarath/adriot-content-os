@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clapperboard,
+  FlaskConical,
   FolderOpen,
   KanbanSquare,
   LayoutDashboard,
@@ -32,6 +33,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: 'Create',
     items: [
+      { href: '/log', label: 'The Log', icon: FlaskConical },
       { href: '/ideas', label: 'Idea Bank', icon: Lightbulb },
       { href: '/pipeline', label: 'Pipeline', icon: KanbanSquare },
       { href: '/studio', label: 'Studio', icon: FolderOpen },

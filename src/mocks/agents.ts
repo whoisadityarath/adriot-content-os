@@ -25,12 +25,12 @@ const SUMMARY: Record<AgentId, string[]> = {
 };
 
 export const LOG_SCRIPT: Record<AgentId, string[]> = {
-  trend_scout: ['Reading Brand Brain v0.3', 'Scanning X for niche topics', 'Scanning Instagram Reels', 'Scoring 42 candidate signals', 'Writing new ideas to Idea Bank'],
-  strategist: ['Loading ideas and last 28 days of analytics', 'Scoring trend, brand and history fit', 'Ranking backlog', 'Drafting weekly plan'],
-  script_writer: ['Loading brief and video format', 'Writing 3 hook options', 'Writing body and CTA', 'Building shot list'],
-  editor: ['Loading footage', 'Assembling rough cut', 'Adding captions in house style', 'Exporting thumbnails'],
-  repurposer: ['Loading master piece', 'Applying platform rules', 'Writing captions per platform', 'Saving platform versions'],
-  brand_qa: ['Loading Brand Brain rules', 'Checking voice and pillars', 'Checking captions and CTA', 'Writing QA report'],
+  trend_scout: ['Reading Brand Brain v1.0', 'Scanning X for build-in-public topics', 'Scanning Instagram Reels', 'Scoring 42 candidate signals', 'Writing new ideas to Idea Bank'],
+  strategist: ['Loading ideas and last 28 days of analytics', 'Checking each idea has an experiment, stakes and a number', 'Ranking backlog', 'Drafting weekly plan'],
+  script_writer: ['Loading brief and video format', 'Packaging first: title, thumbnail idea, 3 hooks', 'Writing the beat sheet', 'Building shot list'],
+  editor: ['Loading footage', 'Assembling rough cut', 'Cutting in Fast, Ground and Still modes', 'Burning in captions (Space Grotesk, one orange word)', 'Exporting thumbnails'],
+  repurposer: ['Loading master piece', 'Applying platform jobs: YouTube journey, IG moment, LinkedIn lesson, X number', 'Writing captions per platform', 'Saving platform versions'],
+  brand_qa: ['Loading Brand Brain rules', 'Running the Adriot test', 'Checking the do and don’t lists', 'Writing QA report'],
   analytics: ['Fetching platform metrics (mock)', 'Aggregating by pillar and format', 'Writing insights'],
   portfolio_curator: ['Ranking live pieces by performance', 'Checking asset quality', 'Writing portfolio suggestions'],
 };

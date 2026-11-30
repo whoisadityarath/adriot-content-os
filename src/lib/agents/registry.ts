@@ -14,7 +14,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'trend_scout',
     name: 'Trend Scout',
-    job: 'Find trending topics and formats in the niche, per platform',
+    job: 'Find topics and formats in the niche (building, business, life in your 20s), per platform',
     reads: ['Brand Brain', 'Platform trends'],
     writes: ['Signals', 'Ideas'],
     defaultSchedule: 'Every 6 hours',
@@ -22,7 +22,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'strategist',
     name: 'Strategist',
-    job: 'Weekly plan; scores and prioritises ideas',
+    job: 'Ideation: weekly plan, experiment briefs, titles and hooks (package first)',
     reads: ['Brand Brain', 'Ideas', 'Analytics'],
     writes: ['Idea scores', 'Weekly plan', 'Pipeline items'],
     defaultSchedule: 'Weekly (Mon 9:00)',
@@ -30,7 +30,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'script_writer',
     name: 'Script Writer',
-    job: 'Hooks, scripts, shot lists, carousel and thread copy',
+    job: 'Beat sheets (hook, stakes, three beats, result, lesson), shot lists, carousel and thread copy',
     reads: ['Brand Brain', 'Brief', 'Formats'],
     writes: ['Scripts', 'Shot lists'],
     defaultSchedule: 'On demand',
@@ -38,7 +38,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'editor',
     name: 'Editor',
-    job: 'Rough cut, captions, b-roll and thumbnails (via Magnific / Canva later)',
+    job: 'Clipper: rough cut in Fast, Ground and Still modes, captions, thumbnails, 5 timestamped reel cuts',
     reads: ['Footage', 'Editing style guide'],
     writes: ['Edits', 'Thumbnails'],
     defaultSchedule: 'On demand',
@@ -46,7 +46,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'repurposer',
     name: 'Repurposer',
-    job: 'Turn one piece into per-platform versions',
+    job: 'Writer: one episode into 4–5 reels, a carousel, 2 LinkedIn drafts, an X thread and log posts',
     reads: ['Master piece', 'Platform rules'],
     writes: ['Platform versions'],
     defaultSchedule: 'On demand',
@@ -54,7 +54,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'brand_qa',
     name: 'Brand QA',
-    job: 'Check drafts against the Brand Brain',
+    job: 'Brand checker: runs the Adriot test and flags the do’s and don’ts',
     reads: ['Brand Brain', 'Drafts'],
     writes: ['QA reports'],
     defaultSchedule: 'On new draft',

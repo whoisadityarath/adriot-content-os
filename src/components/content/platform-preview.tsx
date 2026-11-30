@@ -15,7 +15,7 @@ export function PlatformPreview({ version, title, thumbUrl }: { version: Platfor
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 to-transparent p-3 text-xs">
             <p className="font-semibold">adriot</p>
             <p className="line-clamp-3">{caption}</p>
-            {tags && <p className="mt-1 text-accent">{tags}</p>}
+            {tags && <p className="mt-1 text-muted-foreground">{tags}</p>}
           </div>
           <div className="absolute bottom-16 right-2 flex flex-col gap-3 text-foreground">
             <Heart className="size-4" /> <MessageCircle className="size-4" /> <Send className="size-4" />
@@ -49,7 +49,7 @@ export function PlatformPreview({ version, title, thumbUrl }: { version: Platfor
           </div>
         </div>
         <p className="line-clamp-6 whitespace-pre-line text-xs">{caption}</p>
-        {tags && <p className="mt-1 text-xs text-accent">{tags}</p>}
+        {tags && <p className="mt-1 text-xs text-muted-foreground">{tags}</p>}
         <Thumb src={thumbUrl} alt="" className="mt-2 aspect-[4/5] w-full" />
         <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
           <ThumbsUp className="size-3.5" /> <MessageCircle className="size-3.5" /> <Repeat2 className="size-3.5" />

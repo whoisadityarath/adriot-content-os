@@ -3,7 +3,7 @@ import type { QAReport } from '@/types';
 import { formatDate } from '@/lib/utils/format';
 import { ScoreBadge } from '@/components/common/badges';
 
-const ICON = {
+export const QA_ICON = {
   pass: <CheckCircle2 className="size-4 text-success" aria-label="Pass" />,
   warn: <AlertTriangle className="size-4 text-warning" aria-label="Warning" />,
   fail: <XCircle className="size-4 text-danger" aria-label="Fail" />,
@@ -20,11 +20,11 @@ export function QAChecklist({ report, compact = false }: { report: QAReport; com
       <ul className="divide-y rounded-md border">
         {report.checks.map((c) => (
           <li key={c.rule} className="flex gap-3 p-3 text-sm">
-            <span className="mt-0.5">{ICON[c.result]}</span>
+            <span className="mt-0.5">{QA_ICON[c.result]}</span>
             <div>
               <p>{c.rule}</p>
               {c.note && <p className="text-xs text-muted-foreground">{c.note}</p>}
-              {c.fix && c.result !== 'pass' && !compact && <p className="mt-1 text-xs text-accent">Suggested fix: {c.fix}</p>}
+              {c.fix && c.result !== 'pass' && !compact && <p className="mt-1 text-xs"><span className="font-medium">Fix:</span> {c.fix}</p>}
             </div>
           </li>
         ))}

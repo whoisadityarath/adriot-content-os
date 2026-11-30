@@ -27,7 +27,10 @@ describe('seed data', () => {
     expect(db.runs).toHaveLength(100);
     expect(db.insights).toHaveLength(10);
     const live = db.content.flatMap((c) => c.versions).filter((v) => v.publishedAt);
-    expect(live.length).toBeGreaterThanOrEqual(28);
+    expect(live.length).toBeGreaterThanOrEqual(15);
+    expect(db.experiments.length).toBeGreaterThanOrEqual(10);
+    expect(db.content.every((c) => db.experiments.some((e) => e.id === c.experimentId))).toBe(true);
+    expect(db.brand.placeholder).toBe(false);
   });
 });
 
@@ -81,7 +84,7 @@ describe('brand and assets', () => {
   it('bumps the Brand Brain version on save', async () => {
     const before = await repos.brand.get();
     const after = await repos.brand.update({ identity: { ...before.identity, avoid: ['Politics'] } }, 'test');
-    expect(after.version).toBe('v0.4');
+    expect(after.version).toBe('v1.1');
     expect((await repos.brand.history())[0].note).toBe('test');
   });
 
@@ -102,5 +105,27 @@ describe('agents', () => {
     expect(lines.length).toBeGreaterThan(3);
     expect((await repos.ideas.list()).length).toBe(before + 3);
     expect((await repos.activity.feed(1))[0].text).toMatch(/Trend Scout added 3 ideas/);
+  });
+});
+
+describe('the Log', () => {
+  it('numbers new experiments in order and sets endedAt on ending statuses', async () => {
+    const before = await repos.experiments.list();
+    const top = Math.max(...before.map((e) => e.number));
+    const exp = await repos.experiments.create({ title: 'Test bet', pillarId: 'p_build', bet: 'Ship one thing in 7 days.', clockDays: 7 });
+    expect(exp.number).toBe(top + 1);
+    expect(exp.status).toBe('running');
+    const failed = await repos.experiments.setStatus(exp.id, 'failed', 'It taught me something.');
+    expect(failed.endedAt).toBeDefined();
+    expect(failed.lesson).toBe('It taught me something.');
+    expect((await repos.experiments.setStatus(exp.id, 'running')).endedAt).toBeUndefined();
+  });
+
+  it('puts the experiment number on new platform versions', async () => {
+    const piece = (await repos.content.list()).find((c) => c.stage === 'editing' && c.versions.length === 0)!;
+    await repos.content.moveStage(piece.id, 'repurposing');
+    const after = await repos.content.get(piece.id);
+    expect(after!.versions.length).toBeGreaterThan(0);
+    expect(after!.versions.every((v) => /exp \d{3}/i.test(v.caption))).toBe(true);
   });
 });

@@ -3,9 +3,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { CheckCircle2, ImageIcon } from 'lucide-react';
-import type { ContentPiece, VideoFormat } from '@/types';
+import type { ContentPiece, Experiment, Pillar, VideoFormat } from '@/types';
 import { formatDate } from '@/lib/utils/format';
 import { HealthPill, OwnerAvatar, PlatformBadges } from '@/components/common/badges';
+import { ExperimentTag } from '@/components/common/experiment-tag';
 import { cn } from '@/lib/utils/cn';
 
 export function Thumb({ src, alt, className }: { src?: string; alt: string; className?: string }) {
@@ -22,12 +23,21 @@ export function Thumb({ src, alt, className }: { src?: string; alt: string; clas
   );
 }
 
-export function ContentCard({ piece, formats, dragging }: { piece: ContentPiece; formats: VideoFormat[]; dragging?: boolean }) {
+export interface CardContext {
+  formats: VideoFormat[];
+  experiments?: Experiment[];
+  pillars?: Pillar[];
+}
+
+export function ContentCard({ piece, formats, experiments, pillars, dragging }: CardContext & { piece: ContentPiece; dragging?: boolean }) {
   const platforms = piece.versions.length ? [...new Set(piece.versions.map((v) => v.platform))] : [];
   const format = formats.find((f) => f.id === piece.formatId);
+  const exp = experiments?.find((e) => e.id === piece.experimentId);
+  const pillar = pillars?.find((p) => p.id === piece.pillarId);
   return (
     <div className={cn('rounded-md border bg-card p-2.5 shadow-sm transition-shadow', dragging && 'shadow-lg ring-2 ring-accent')}>
       <Thumb src={piece.thumbUrl} alt="" className="mb-2 aspect-video w-full" />
+      {exp && <ExperimentTag experiment={exp} pillar={pillar} className="mb-1.5" />}
       <Link href={`/content/${piece.id}`} className="line-clamp-2 text-sm font-medium hover:underline" onPointerDown={(e) => e.stopPropagation()}>
         {piece.title}
       </Link>

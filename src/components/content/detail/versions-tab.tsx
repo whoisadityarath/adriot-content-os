@@ -9,6 +9,33 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/contro
 import { EmptyState } from '@/components/common/states';
 import { PlatformPreview } from '../platform-preview';
 import { cn } from '@/lib/utils/cn';
+import { lintCopy, lintScore } from '@/lib/brand/lint';
+import { ScoreBadge } from '@/components/common/badges';
+import { QA_ICON } from '../qa-checklist';
+
+/** Instant rule checks from the Brand Brain. Brand QA does the judgement calls. */
+function BrandCheck({ version }: { version: PlatformVersion }) {
+  const checks = lintCopy(version);
+  return (
+    <div className="rounded-md border p-3" aria-live="polite">
+      <p className="mb-2 flex items-center gap-2 text-xs font-medium">
+        Brand check <ScoreBadge score={lintScore(checks)} />
+      </p>
+      <ul className="space-y-1">
+        {checks.map((c) => (
+          <li key={c.rule} className="flex gap-2 text-xs">
+            <span className="shrink-0">{QA_ICON[c.result]}</span>
+            <span>
+              {c.rule}
+              {c.note && <span className="text-muted-foreground"> · {c.note}</span>}
+              {c.fix && c.result !== 'pass' && <span className="text-muted-foreground"> · {c.fix}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Per-platform character check. X threads are checked post by post. */
 export function charCheck(v: Pick<PlatformVersion, 'platform' | 'caption' | 'hashtags'>) {
@@ -61,6 +88,7 @@ function VersionEditor({ piece, version }: { piece: ContentPiece; version: Platf
             </Select>
           </div>
         </div>
+        <BrandCheck version={version} />
         <p className="text-xs text-muted-foreground">
           {version.publishedAt ? `Published ${formatDate(version.publishedAt, 'datetime')}` : version.scheduledAt ? `Scheduled ${formatDate(version.scheduledAt, 'datetime')}` : 'Not scheduled'}
           {' · '}{version.kind.replace('_', ' ')}

@@ -8,7 +8,7 @@ interface StoreState {
 }
 
 const STORAGE_KEY = 'adriot-content-os:db';
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
 function createDbStore() {
   return createStore<StoreState>()(

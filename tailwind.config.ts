@@ -29,6 +29,7 @@ const config = {
           li: c('platform-li'),
           x: c('platform-x'),
         },
+        chart: { 1: c('chart-1'), 2: c('chart-2'), 3: c('chart-3') },
       },
       borderRadius: {
         sm: 'var(--radius-sm)',
@@ -37,6 +38,7 @@ const config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)'],
+        serif: ['var(--font-serif)'],
         mono: ['var(--font-mono)'],
       },
       boxShadow: {

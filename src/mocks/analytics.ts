@@ -29,12 +29,12 @@ export function buildSnapshots(rng: Rng, now: number): AccountSnapshot[] {
 export function buildInsights(rng: Rng, now: number): Insight[] {
   const items: Omit<Insight, 'id' | 'createdAt'>[] = [
     { platform: 'instagram', text: 'Hooks under 2s keep 18% more viewers on Reels.', evidence: 'Last 12 Reels, 3s retention' },
-    { platform: 'youtube', text: 'Breakdowns get 2.3× the watch time of explainers.', evidence: '6 Shorts vs 5 Shorts, 28 days' },
+    { platform: 'youtube', text: 'Experiment episodes with an on-screen scoreboard get 2.3× the watch time.', evidence: '6 episodes vs 5 talking-head videos, 28 days' },
     { platform: 'linkedin', text: 'Posts with a personal story get 41% more comments.', evidence: '14 posts, 90 days' },
-    { platform: 'x', text: 'Threads with screenshots get 3× the bookmarks.', evidence: '9 threads, 60 days' },
-    { text: 'The "AI Creative Production" pillar drives most new followers.', evidence: 'Follows by pillar, 28 days' },
+    { platform: 'x', text: 'Log updates with one real number get 3× the replies.', evidence: '24 posts, 60 days' },
+    { text: 'GROUND drives the most new followers; BUILD drives the most saves.', evidence: 'Follows and saves by pillar, 28 days' },
     { platform: 'instagram', text: 'Posting at 7pm IST beats 12pm by 26% reach.', evidence: 'Posting time test, 4 weeks' },
-    { text: 'Behind-the-build posts get the most saves per view.', evidence: 'Saves / views, all platforms' },
+    { text: 'Posts that admit what failed get 1.8× the shares of win-only posts.', evidence: 'Shares / views, all platforms' },
     { platform: 'youtube', text: 'Thumbnails with a face get 1.6% higher CTR.', evidence: 'A/B on 4 videos' },
     { platform: 'linkedin', text: 'Carousels outperform text posts on reach.', evidence: '8 carousels vs 10 text posts' },
     { text: 'Weekly output dropped last week; growth slowed 2 days later.', evidence: 'Posts vs follower delta' },

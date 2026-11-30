@@ -26,12 +26,44 @@ export type AgentId =
 
 export type Owner = { kind: 'agent'; agentId: AgentId } | { kind: 'human'; userId: string };
 
+/** Pillars are told apart by their tag word (e.g. BUILD), never by colour. */
 export interface Pillar {
   id: string;
+  /** The tag word, uppercase: BUILD, BUSINESS, GROUND, MAKE, ROAM, THINK. */
   name: string;
-  /** Token name from tokens.css, e.g. "pillar-1". */
-  color: string;
   description: string;
+}
+
+/** The Log: every piece of content belongs to a numbered experiment. */
+export type ExperimentStatus = 'running' | 'shipped' | 'failed' | 'paused' | 'killed';
+
+/** Real numbers only. Shown in JetBrains Mono, so mono always means receipts. */
+export interface Scoreboard {
+  /** Rupees spent. */
+  spent: number;
+  /** Rupees earned. */
+  earned: number;
+  /** Users, retailers, clients or another count the experiment tracks. */
+  count?: number;
+  countLabel?: string;
+}
+
+export interface Experiment {
+  id: string;
+  /** Shown as EXP 027. */
+  number: number;
+  title: string;
+  pillarId: string;
+  status: ExperimentStatus;
+  /** Goal, rules, stakes and clock in one or two lines. */
+  bet: string;
+  /** Length of the clock in days, if the experiment has one. */
+  clockDays?: number;
+  startedAt: string;
+  endedAt?: string;
+  scoreboard: Scoreboard;
+  /** One honest line about what it taught. Filled when it ends. */
+  lesson?: string;
 }
 
 export interface Signal {
@@ -52,6 +84,7 @@ export interface Idea {
   hook?: string;
   notes?: string;
   pillarId: string;
+  experimentId?: string;
   source: IdeaSource;
   platforms: Platform[];
   formatId?: string;
@@ -168,6 +201,7 @@ export interface ContentPiece {
   ideaId?: string;
   title: string;
   pillarId: string;
+  experimentId?: string;
   formatId?: string;
   stage: Stage;
   owner: Owner;
@@ -264,13 +298,24 @@ export interface Inspiration {
   platform: Platform | 'other';
   creator: string;
   imageUrl?: string;
+  /** Their style in a line. */
+  style?: string;
   whatToSteal: string;
   tags: string[];
 }
 
+/** Brand Guidelines §5: Fast (1.5–3s shots), Ground (3–6s), Still (6–12s). */
+export type EditMode = 'fast' | 'ground' | 'still';
+
 export interface VideoFormat {
   id: string;
   name: string;
+  /** The Adriot recipe in one line. */
+  recipe?: string;
+  /** Creators who do this best (study list). */
+  studied?: string;
+  example?: string;
+  editMode?: EditMode;
   structure: string[];
   lengthSec: [number, number];
   platforms: Platform[];
@@ -296,6 +341,8 @@ export interface BrandBrain {
     audience: string;
     pillars: Pillar[];
     avoid: string[];
+    /** The Log: numbered experiments with a status. */
+    contentSystem: string;
   };
   voice: {
     sliders: ToneSlider[];
@@ -307,8 +354,18 @@ export interface BrandBrain {
     palette: { name: string; hex: string }[];
     fonts: string[];
     logoNotes: string;
+    colorRules: string;
+    typeRules: string;
     thumbnailRules: string;
     captionStyle: string;
+  };
+  playbook: {
+    /** How content gets made, in order. */
+    process: { id: string; title: string; body: string }[];
+    platforms: { platform: Platform; job: string; rules: string }[];
+    repurposing: { output: string; count: string; how: string }[];
+    /** The Adriot test. Every question must be a yes before anything goes out. */
+    adriotTest: string[];
   };
   inspirations: Inspiration[];
   formats: VideoFormat[];
