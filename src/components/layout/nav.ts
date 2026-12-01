@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BrainCircuit,
   Bot,
   Brain,
   CalendarDays,
@@ -26,6 +27,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: 'Run',
     items: [
       { href: '/', label: 'Command Center', icon: LayoutDashboard },
+      { href: '/brain', label: 'Brain', icon: BrainCircuit },
       { href: '/approvals', label: 'Approvals', icon: CheckCircle2 },
       { href: '/calendar', label: 'Calendar', icon: CalendarDays },
     ],
