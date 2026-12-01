@@ -55,13 +55,13 @@ export function BrandBrain() {
         <div>
           <PageHeader
             title="Brand Brain"
-            description="The single source of truth every agent reads. From the Adriot Brand Guidelines. Click any text to edit."
+            description="The single source of truth every agent reads. Click any text to edit."
             actions={<VersionLabel brand={b} />}
           />
           {b.placeholder && (
             <Card className="mb-4 border-warning/40 bg-warning/5 p-3 text-sm">
-              <Badge tone="warning">PLACEHOLDER — to be replaced</Badge>{' '}
-              This is example content. Aditya will replace it with the final brand guidelines.
+              <Badge tone="warning">Not filled in yet</Badge>{' '}
+              This workspace’s Brand Brain is an outline. Fill in each tab; every agent reads it before doing any work.
             </Card>
           )}
           <Tabs defaultValue="identity">

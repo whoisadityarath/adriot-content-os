@@ -6,7 +6,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useUi } from '@/lib/ui-store';
 import { cn } from '@/lib/utils/cn';
 import { isActive, NAV_GROUPS } from './nav';
-import { Logo } from './logo';
+import { WorkspaceSwitcher } from './workspace-switcher';
 
 function NavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -54,10 +54,8 @@ export function Sidebar() {
           collapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
         )}
       >
-        <div className={cn('flex h-topbar items-center border-b px-4', collapsed && 'justify-center px-0')}>
-          <Link href="/" aria-label="Command Center">
-            <Logo compact={collapsed} />
-          </Link>
+        <div className={cn('flex h-topbar items-center border-b px-2.5', collapsed && 'justify-center px-1.5')}>
+          <WorkspaceSwitcher collapsed={collapsed} />
         </div>
         <NavLinks collapsed={collapsed} />
         <button
@@ -74,8 +72,8 @@ export function Sidebar() {
         <div className="fixed inset-0 z-40 md:hidden">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-background/70" onClick={() => setMobileNav(false)} />
           <aside className="relative flex h-full w-sidebar flex-col border-r bg-card shadow-lg">
-            <div className="flex h-topbar items-center border-b px-4">
-              <Logo />
+            <div className="flex h-topbar items-center border-b px-2.5">
+              <WorkspaceSwitcher />
             </div>
             <NavLinks collapsed={false} onNavigate={() => setMobileNav(false)} />
           </aside>

@@ -25,8 +25,18 @@ import { buildExperiments } from './experiments';
 import { buildIdeas, buildSignals } from './ideas';
 import { createRng, DAY, iso, seedNow } from './rng';
 
-/** Shape of the mock "database". Only the mock repositories read this. */
+/** Which workspace a database belongs to. */
+export interface WorkspaceMeta {
+  id: string;
+  name: string;
+  kind: 'demo' | 'blank';
+}
+
+export const DEMO_WORKSPACE: WorkspaceMeta = { id: 'adriot', name: 'Adriot', kind: 'demo' };
+
+/** Shape of the mock "database" (one per workspace). Only the mock repositories read this. */
 export interface MockDb {
+  workspace: WorkspaceMeta;
   seededAt: string;
   experiments: Experiment[];
   signals: Signal[];
@@ -67,6 +77,7 @@ export function buildSeed(now: number = seedNow()): MockDb {
   ];
 
   return {
+    workspace: DEMO_WORKSPACE,
     seededAt: iso(now),
     experiments,
     signals,

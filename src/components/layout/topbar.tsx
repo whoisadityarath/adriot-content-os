@@ -9,6 +9,7 @@ import { formatRelative } from '@/lib/utils/format';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/overlays';
 import { ThemeToggle } from './theme-toggle';
+import { UserMenu } from './user-menu';
 
 function AgentStatus() {
   const { data } = useAgents();
@@ -89,6 +90,7 @@ export function Topbar() {
         </Button>
         <NotificationsBell />
         <ThemeToggle />
+        <UserMenu />
       </div>
     </header>
   );

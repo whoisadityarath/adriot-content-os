@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { useUi } from '@/lib/ui-store';
+import { AuthGate } from './auth-gate';
 import { CommandPalette } from './command-palette';
 import { NewIdeaDialog } from './new-idea-dialog';
 import { Sidebar } from './sidebar';
@@ -13,6 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
+    <AuthGate>
     <div className="flex min-h-dvh">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-background focus:p-2">
         Skip to content
@@ -27,5 +29,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <CommandPalette />
       <NewIdeaDialog />
     </div>
+    </AuthGate>
   );
 }

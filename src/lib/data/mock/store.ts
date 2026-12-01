@@ -1,40 +1,56 @@
 import { createStore } from 'zustand/vanilla';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { buildSeed, type MockDb } from '@/mocks';
+import { buildSeed, type MockDb, type WorkspaceMeta } from '@/mocks';
+import { buildBlankDb } from '@/mocks/blank';
 import { emitDataChange } from '../events';
+import { activeWorkspace } from './session';
 
 interface StoreState {
   db: MockDb;
 }
 
-const STORAGE_KEY = 'adriot-content-os:db';
-const STORAGE_VERSION = 2;
+const STORAGE_VERSION = 3;
 
-function createDbStore() {
+/** The demo workspace keeps the original key so existing demo edits survive. */
+function storageKey(id: string) {
+  return id === 'adriot' ? 'adriot-content-os:db' : `adriot-content-os:db:${id}`;
+}
+
+function seedFor(meta: WorkspaceMeta): MockDb {
+  return meta.kind === 'demo' ? buildSeed() : buildBlankDb(meta);
+}
+
+function createDbStore(meta: WorkspaceMeta) {
   return createStore<StoreState>()(
-    persist(() => ({ db: buildSeed() }), {
-      name: STORAGE_KEY,
+    persist(() => ({ db: seedFor(meta) }), {
+      name: storageKey(meta.id),
       version: STORAGE_VERSION,
       storage: createJSONStorage(() => localStorage),
-      // Any schema change: bump STORAGE_VERSION and the demo data is re-seeded.
-      migrate: () => ({ db: buildSeed() }),
+      // Any schema change: bump STORAGE_VERSION and the data is re-seeded.
+      migrate: () => ({ db: seedFor(meta) }),
     }),
   );
 }
 
-let store: ReturnType<typeof createDbStore> | undefined;
+// One store per workspace, created lazily so nothing touches localStorage during server rendering.
+const stores = new Map<string, ReturnType<typeof createDbStore>>();
 
-/** Created lazily so nothing touches localStorage during server rendering. */
 function getStore() {
-  if (!store) store = createDbStore();
+  const ws = activeWorkspace();
+  let store = stores.get(ws.id);
+  if (!store) {
+    store = createDbStore({ id: ws.id, name: ws.name, kind: ws.kind });
+    stores.set(ws.id, store);
+  }
   return store;
 }
 
+/** The active workspace's database. */
 export function readDb(): MockDb {
   return getStore().getState().db;
 }
 
-/** Apply a change to a copy of the db, save it and notify listeners. */
+/** Apply a change to a copy of the active workspace's db, save it and notify listeners. */
 export function mutateDb<T>(fn: (db: MockDb) => T): T {
   const db = structuredClone(readDb());
   const result = fn(db);
@@ -43,9 +59,17 @@ export function mutateDb<T>(fn: (db: MockDb) => T): T {
   return result;
 }
 
+/** Restores the active workspace: demo data for the demo, empty for the others. */
 export function resetDb() {
-  getStore().setState({ db: buildSeed() });
+  const ws = activeWorkspace();
+  getStore().setState({ db: seedFor({ id: ws.id, name: ws.name, kind: ws.kind }) });
   emitDataChange();
+}
+
+/** Removes a workspace's stored data (used when a workspace is deleted). */
+export function dropWorkspaceDb(id: string) {
+  stores.delete(id);
+  if (typeof window !== 'undefined') localStorage.removeItem(storageKey(id));
 }
 
 // ---- Simulated network behaviour ----

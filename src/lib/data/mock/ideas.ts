@@ -2,9 +2,9 @@ import { nanoid } from 'nanoid';
 import type { ContentPiece, Idea } from '@/types';
 import type { ExpandedBrief, IdeasRepo } from '../repository';
 import { OWNER_ADITYA } from '@/lib/constants';
-import { FORMATS, PILLARS } from '@/mocks/brand';
+
 import { ownerForStage } from '@/mocks/content';
-import { clone, delay, mutateDb, readDelay } from './store';
+import { clone, delay, mutateDb, readDb, readDelay } from './store';
 
 export function newContentFromIdea(idea: Idea): ContentPiece {
   const now = new Date().toISOString();
@@ -55,7 +55,7 @@ export const mockIdeasRepo: IdeasRepo = {
       id: `idea_${nanoid(8)}`,
       title: input.title,
       notes: input.notes,
-      pillarId: input.pillarId ?? PILLARS[0].id,
+      pillarId: input.pillarId ?? readDb().brand.identity.pillars[0]?.id ?? '',
       experimentId: input.experimentId,
       source: 'aditya',
       platforms: input.platforms?.length ? input.platforms : ['instagram'],
@@ -109,13 +109,15 @@ export const mockIdeasRepo: IdeasRepo = {
     const db = await readDelay();
     const idea = db.ideas.find((i) => i.id === id);
     if (!idea) throw new Error('Idea not found');
-    const format = FORMATS.find((f) => f.id === idea.formatId) ?? FORMATS[0];
+    // Use the workspace's own formats; fall back to a generic structure.
+    const format = db.brand.formats.find((f) => f.id === idea.formatId) ?? db.brand.formats[0];
+    const structure = format?.structure ?? ['Hook', 'Stakes', 'Three beats', 'Result', 'Lesson'];
     return {
       ideaId: id,
-      angle: `What changed, what is at stake and what number proves it, for "${idea.title}". ${format.recipe ?? ''}`.trim(),
-      outline: format.structure.map((s) => `${s}: one real moment, one real number`),
+      angle: `What changed, what is at stake and what number proves it, for "${idea.title}". ${format?.recipe ?? ''}`.trim(),
+      outline: structure.map((s) => `${s}: one real moment, one real number`),
       hooks: [idea.hook ?? `${idea.title}.`, `${idea.title}. Here’s what happened.`, 'I tracked every rupee for 30 days.'],
-      suggestedFormat: format.name,
+      suggestedFormat: format?.name ?? 'No formats yet: add them in Brand Brain',
       platforms: idea.platforms,
     };
   },

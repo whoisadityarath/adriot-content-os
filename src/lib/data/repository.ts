@@ -26,6 +26,8 @@ import type {
   Settings,
   Signal,
   Stage,
+  UserAccount,
+  Workspace,
 } from '@/types';
 
 export interface NewIdeaInput {
@@ -163,7 +165,41 @@ export interface ActivityRepo {
   markAllRead(): Promise<void>;
 }
 
+export interface SignUpInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+/** Mock phase: accounts live in this browser only. Real auth arrives with the backend. */
+export interface AuthRepo {
+  currentUser(): Promise<UserAccount | null>;
+  /** Throws "Email or password is wrong." on a bad match. */
+  signIn(email: string, password: string): Promise<UserAccount>;
+  /** Throws if the email is already used. Signs the new account in. */
+  signUp(input: SignUpInput): Promise<UserAccount>;
+  signOut(): Promise<void>;
+}
+
+export interface NewWorkspaceInput {
+  name: string;
+  description?: string;
+}
+
+/** Each workspace is a separate content OS with its own data. */
+export interface WorkspacesRepo {
+  list(): Promise<Workspace[]>;
+  /** The workspace the app is showing, or null if none is open. */
+  active(): Promise<Workspace | null>;
+  /** Creates an empty workspace and opens it. */
+  create(input: NewWorkspaceInput): Promise<Workspace>;
+  open(id: string): Promise<void>;
+  rename(id: string, name: string): Promise<Workspace>;
+}
+
 export interface Repos {
+  auth: AuthRepo;
+  workspaces: WorkspacesRepo;
   ideas: IdeasRepo;
   content: ContentRepo;
   experiments: ExperimentsRepo;

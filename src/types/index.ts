@@ -351,7 +351,8 @@ export interface BrandBrain {
     examples: string;
   };
   visual: {
-    palette: { name: string; hex: string }[];
+    /** role = what the colour is for, e.g. "Backgrounds, ~60%". */
+    palette: { name: string; hex: string; role?: string }[];
     fonts: string[];
     logoNotes: string;
     colorRules: string;
@@ -428,4 +429,25 @@ export interface DateRange {
   /** yyyy-mm-dd, used when preset is "custom". */
   from?: string;
   to?: string;
+}
+
+/** A signed-in person. Mock phase: accounts live in this browser only. */
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+}
+
+/**
+ * One content operating system (Adriot, or a client). Every workspace has its own
+ * Brand Brain, ideas, pipeline, Log, agents, analytics and settings.
+ */
+export interface Workspace {
+  id: string;
+  name: string;
+  /** "demo" = seeded example data (Adriot). "blank" = starts empty. */
+  kind: 'demo' | 'blank';
+  description?: string;
+  createdBy: string;
+  createdAt: string;
 }

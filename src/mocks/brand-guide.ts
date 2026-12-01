@@ -76,9 +76,9 @@ export function buildBrandBrain(now: number): BrandBrain {
     },
     visual: {
       palette: [
-        { name: 'Ink', hex: '#111014' },
-        { name: 'Bone', hex: '#F3EEE4' },
-        { name: 'Signal Orange', hex: '#E8492A' },
+        { name: 'Ink', hex: '#111014', role: 'Primary · ~60% · backgrounds, thumbnails, text on Bone' },
+        { name: 'Bone', hex: '#F3EEE4', role: 'Secondary · ~30% · text on Ink, cards, carousel slides' },
+        { name: 'Signal Orange', hex: '#E8492A', role: 'Signature · ~10% · one word, a tag, an underline' },
       ],
       fonts: [
         'Space Grotesk Bold 700 / Medium 500: headlines, thumbnails, captions',

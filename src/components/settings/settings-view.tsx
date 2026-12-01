@@ -4,7 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { NotificationKind, Settings } from '@/types';
 import { repos } from '@/lib/data';
-import { useSettings } from '@/hooks/use-data';
+import { useSettings, useActiveWorkspace } from '@/hooks/use-data';
 import { platformMeta, PLATFORMS } from '@/lib/constants';
 import { formatRelative } from '@/lib/utils/format';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,25 @@ const NOTIFY: { id: NotificationKind; label: string }[] = [
 ];
 
 const STATE = { connected: ['success', 'Connected'], expired: ['warning', 'Expired'], not_connected: ['neutral', 'Not connected'] } as const;
+
+/** Demo workspace: restore the example data. Other workspaces: empty everything (asks first). */
+function ResetButton() {
+  const ws = useActiveWorkspace().data;
+  const demo = ws?.kind === 'demo';
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={async () => {
+        if (!demo && !window.confirm(`Delete all content in ${ws?.name ?? 'this workspace'}? This empties its Brand Brain, ideas, pipeline and Log, and cannot be undone.`)) return;
+        await repos.settings.reset();
+        toast.success(demo ? 'Demo data restored' : 'Workspace emptied');
+      }}
+    >
+      <RotateCcw /> {demo ? 'Reset demo data' : 'Empty this workspace'}
+    </Button>
+  );
+}
 
 export function SettingsView() {
   const settings = useSettings();
@@ -138,15 +157,13 @@ export function SettingsView() {
             </Card>
 
             <Card>
-              <CardHeader><CardTitle>Demo data</CardTitle></CardHeader>
+              <CardHeader><CardTitle>Workspace data</CardTitle></CardHeader>
               <CardContent className="space-y-3 text-sm">
                 <label className="flex items-center justify-between gap-2">
                   Simulate errors (to test error states)
                   <Switch checked={s.simulateErrors} aria-label="Simulate errors" onCheckedChange={(simulateErrors) => update({ simulateErrors })} />
                 </label>
-                <Button variant="outline" size="sm" onClick={async () => { await repos.settings.reset(); toast.success('Demo data restored'); }}>
-                  <RotateCcw /> Reset demo data
-                </Button>
+                <ResetButton />
               </CardContent>
             </Card>
           </div>

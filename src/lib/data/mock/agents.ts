@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import type { AgentId, AgentRun, LogLine } from '@/types';
+import type { AgentId, AgentRun, Idea, LogLine, Pillar, Signal } from '@/types';
 import type { AgentsRepo } from '../repository';
 import { agentOwner, platformMeta } from '@/lib/constants';
 import { agentName } from '@/lib/agents/registry';
@@ -16,6 +16,27 @@ export function setRunLogInterval(ms: number) {
   logInterval = ms;
 }
 
+function genericTrendIdeas(pillars: Pillar[], signals: Signal[], nowIso: string, rng: ReturnType<typeof createRng>): Idea[] {
+  const picks = pillars.length ? pillars.slice(0, 3) : [undefined];
+  return picks.map((p) => {
+    const trend = rng.int(60, 95);
+    const brand = rng.int(50, 85);
+    return {
+      id: `idea_${nanoid(8)}`,
+      title: p ? `${p.name}: a trending angle worth testing` : 'A trending angle worth testing',
+      hook: 'Start with the result, then show how.',
+      pillarId: p?.id ?? '',
+      source: 'trend_scout' as const,
+      platforms: ['instagram', 'youtube'],
+      score: { total: Math.round(trend * 0.4 + brand * 0.35 + 50 * 0.25), trend, brand, history: 50 },
+      effort: 'M' as const,
+      status: 'new' as const,
+      signalIds: signals.map((s) => s.id),
+      createdAt: nowIso,
+    };
+  });
+}
+
 /** What each simulated run changes in the data. Returns a summary and touched ids. */
 function applyRunEffects(agentId: AgentId): { summary: string; touched: string[] } {
   const rng = createRng(Date.now());
@@ -29,11 +50,15 @@ function applyRunEffects(agentId: AgentId): { summary: string; touched: string[]
         id: `sig_${nanoid(6)}`,
         platform,
         sourceUrl: `https://example.com/${platform}/trend-${nanoid(4)}`,
-        summary: 'New format gaining traction in the AI creative niche',
+        summary: db.workspace.kind === 'demo' ? 'New format gaining traction in the AI creative niche' : 'A format gaining traction in this niche',
         metric: { label: 'Views (48h)', value: rng.int(50_000, 600_000) },
         detectedAt: nowIso,
       }));
-      const ideas = newTrendIdeas(rng, now, signals, 3).map((i) => ({ ...i, id: `idea_${nanoid(8)}` }));
+      // Demo workspace uses its scripted ideas; others get one idea per pillar (or a general one).
+      const ideas =
+        db.workspace.kind === 'demo'
+          ? newTrendIdeas(rng, now, signals, 3).map((i) => ({ ...i, id: `idea_${nanoid(8)}` }))
+          : genericTrendIdeas(db.brand.identity.pillars, signals, nowIso, rng);
       db.signals.unshift(...signals);
       db.ideas.unshift(...ideas);
       const label = platformMeta(platform).label;
@@ -104,7 +129,7 @@ export const mockAgentsRepo: AgentsRepo = {
       db.runs.unshift({ id: runId, agentId: id, startedAt, status: 'running', summary: 'In progress…', logs: [], touchedIds: [] });
     });
     const logs: LogLine[] = [];
-    for (const msg of [`Run started by Aditya`, ...LOG_SCRIPT[id]]) {
+    for (const msg of [`Run started`, ...LOG_SCRIPT[id]]) {
       await sleep(logInterval);
       const line: LogLine = { t: new Date().toISOString(), level: 'info', msg };
       logs.push(line);

@@ -49,3 +49,7 @@ export const useSettings = () => useRepoQuery(() => repos.settings.get(), []);
 
 export const useFeed = (limit = 20) => useRepoQuery(() => repos.activity.feed(limit), [limit]);
 export const useNotifications = () => useRepoQuery(() => repos.activity.notifications(), []);
+
+export const useCurrentUser = () => useRepoQuery(() => repos.auth.currentUser(), []);
+export const useWorkspaces = () => useRepoQuery(() => repos.workspaces.list(), []);
+export const useActiveWorkspace = () => useRepoQuery(() => repos.workspaces.active(), []);

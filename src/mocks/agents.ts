@@ -25,7 +25,7 @@ const SUMMARY: Record<AgentId, string[]> = {
 };
 
 export const LOG_SCRIPT: Record<AgentId, string[]> = {
-  trend_scout: ['Reading Brand Brain v1.0', 'Scanning X for build-in-public topics', 'Scanning Instagram Reels', 'Scoring 42 candidate signals', 'Writing new ideas to Idea Bank'],
+  trend_scout: ['Reading the Brand Brain', 'Scanning X for topics in the niche', 'Scanning Instagram Reels', 'Scoring 42 candidate signals', 'Writing new ideas to Idea Bank'],
   strategist: ['Loading ideas and last 28 days of analytics', 'Checking each idea has an experiment, stakes and a number', 'Ranking backlog', 'Drafting weekly plan'],
   script_writer: ['Loading brief and video format', 'Packaging first: title, thumbnail idea, 3 hooks', 'Writing the beat sheet', 'Building shot list'],
   editor: ['Loading footage', 'Assembling rough cut', 'Cutting in Fast, Ground and Still modes', 'Burning in captions (Space Grotesk, one orange word)', 'Exporting thumbnails'],

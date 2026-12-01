@@ -1,6 +1,6 @@
 'use client';
 
-import { useAgentRuns, useContentList, useIdeas, useInsights, usePosts, useSettings, useSnapshots } from '@/hooks/use-data';
+import { useActiveWorkspace, useAgentRuns, useCurrentUser, useContentList, useIdeas, useInsights, usePosts, useSettings, useSnapshots } from '@/hooks/use-data';
 import { followerDelta, latestByPlatform } from '@/lib/analytics';
 import { PLATFORM_IDS } from '@/lib/constants';
 import { formatCompact, formatDate, formatDelta, formatPercent, hourInZone } from '@/lib/utils/format';
@@ -23,6 +23,8 @@ export function CommandCenter() {
   const settings = useSettings();
   const runs = useAgentRuns();
   const insights = useInsights();
+  const user = useCurrentUser();
+  const workspace = useActiveWorkspace();
 
   const error = snaps.error ?? content.error;
   const topIdea = ideas.data?.find((i) => i.status === 'new');
@@ -58,12 +60,12 @@ export function CommandCenter() {
     <div className="space-y-6">
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{greeting()}, Aditya</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{formatDate(new Date(), 'long')}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{greeting()}{user.data ? `, ${user.data.name}` : ''}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{workspace.data?.name ?? ''}{workspace.data ? ' · ' : ''}{formatDate(new Date(), 'long')}</p>
         </div>
         <div className="max-w-xl rounded-lg border bg-card px-4 py-3 text-sm">
           <p className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Today’s focus · Strategist</p>
-          {topIdea ? <p className="mt-0.5">Film “{topIdea.title}” — highest scoring idea ({topIdea.score.total}). Clear the approval queue before 6pm.</p> : <Skeleton className="mt-1 h-4 w-72" />}
+          {topIdea ? <p className="mt-0.5">Film “{topIdea.title}” — highest scoring idea ({topIdea.score.total}). Clear the approval queue before 6pm.</p> : ideas.data ? <p className="mt-0.5">No ideas yet. Fill in the Brand Brain, then add ideas or run Trend Scout.</p> : <Skeleton className="mt-1 h-4 w-72" />}
         </div>
       </section>
 

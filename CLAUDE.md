@@ -34,6 +34,11 @@ react-hook-form + zod · date-fns · Tiptap · pnpm · ESLint + Prettier · Vite
 - **Data:** UI imports `repos` from `@/lib/data` (or hooks in `src/hooks/`) — never
   `src/mocks` directly. Every repo method is async. `DATA_SOURCE=mock` selects the mock.
   After writes, repos call `emitDataChange()` so hooks refetch.
+- **Workspaces:** each workspace (Adriot = demo data, clients = start empty) is its own
+  content OS with its own mock DB (`adriot-content-os:db[:id]`). Repos always read the
+  active workspace. Sign-in is a browser-only mock (`src/lib/data/mock/session.ts`);
+  `AuthGate` sends signed-out people to `/login` and no-workspace to `/workspaces`.
+  Adriot-only UI (signature card, portfolio hero) checks `workspace.kind === 'demo'`.
 - **Agents never publish or schedule.** Scheduling requires approval and is manual.
 - **Secrets:** integration code is server-only (`import 'server-only'`); no tokens on the client.
 - Server Components by default; `'use client'` only where needed. Files under ~300 lines.
@@ -42,8 +47,9 @@ react-hook-form + zod · date-fns · Tiptap · pnpm · ESLint + Prettier · Vite
 - Plain, short English copy. Default user and owner: Aditya. No other real names.
 
 ## Map
-- `src/app/(app)/*` app routes with sidebar shell (`/log` = the Log); `src/app/(public)/p` public portfolio.
-- `src/components/{layout,ui,common,charts,content,ideas,log,brand,studio,calendar,analytics,agents,command,portfolio,settings}`
+- `src/app/(app)/*` app routes with sidebar shell (`/log` = the Log); `src/app/(account)/{login,workspaces}`;
+  `src/app/(public)/p` public portfolio of the open workspace.
+- `src/components/{layout,ui,common,charts,content,ideas,log,brand,studio,calendar,analytics,agents,command,portfolio,settings,auth,workspaces}`
 - `src/lib/data/` repository interfaces, mock implementation, change events.
 - `src/lib/agents/registry.ts` the 8 agents. `src/lib/integrations/` stubs + README.
 - `src/mocks/` deterministic seed generators (`brand-guide.ts` = Brand Brain, `creators.ts` = 80
@@ -51,6 +57,6 @@ react-hook-form + zod · date-fns · Tiptap · pnpm · ESLint + Prettier · Vite
 - `src/lib/experiments.ts` tag, day count, rupee formatting.
 
 ## Open items (Aditya decides later)
-Weekly targets and posting days (separate doc) · LinkedIn API vs aggregator ·
+Real accounts and per-workspace team access (needs the backend) · weekly targets and posting days (separate doc) · LinkedIn API vs aggregator ·
 portfolio domain, contact email and social links · team member names · real
 experiment numbers and scoreboards (seed values are examples).
